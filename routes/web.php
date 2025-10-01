@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,7 @@ Route::group(['middleware' => 'auth', 'prefix' => '/'], function() {
     Route::resource('users',UserController::class);
     Route::resource('suppliers',SupplierController::class);
     Route::resource('categories',CategoryController::class);
+    Route::resource('products', ProductController::class);
     Route::group(['prefix' => 'component', 'as' => 'component.'], function() {
         Route::get('accordion', function() {
             return view('mazer.components.accordion');
