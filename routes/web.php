@@ -1,7 +1,13 @@
 <?php
 
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SettingController;
+use App\Http\Controllers\StockInController;
+use App\Http\Controllers\StockOpnameController;
+use App\Http\Controllers\StockOutController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -18,22 +24,31 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('dashboard');
 });
 
 Route::group(['middleware' => 'auth', 'prefix' => '/'], function() {
-    Route::get('dashboard', function() {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('dashboard',[DashboardController::class,'index'])->name('dashboard');
     Route::resource('users',UserController::class);
     Route::resource('suppliers',SupplierController::class);
     Route::resource('categories',CategoryController::class);
     Route::resource('products', ProductController::class);
+    Route::resource('stock_ins',StockInController::class);
+    Route::get('print-stock-in',[StockInController::class,'print'])->name('stock_ins.print');
+    Route::resource('stock_outs',StockOutController::class);
+    Route::get('print-stock-out',[StockOutController::class,'print'])->name('stock_outs.print');
+    Route::resource('stock_opnames', StockOpnameController::class);
+    Route::get('settings',[SettingController::class,'index'])->name('settings.index');
+    Route::post('settings',[SettingController::class,'update'])->name('settings.update');
+    Route::put('profile',[ProfileController::class,'profile'])->name('profile.update');
+    Route::get('profile',[ProfileController::class,'index'])->name('profile.index');
     Route::group(['prefix' => 'component', 'as' => 'component.'], function() {
         Route::get('accordion', function() {
             return view('mazer.components.accordion');
         })->name('accordion');
     });
+    // logout
+    Route::post('logout', [\App\Http\Controllers\Auth\LoginController::class, 'destroy'])->name('logout');
 });
 
 require_once __DIR__ . "/auth.php";

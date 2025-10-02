@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Http\Request; // <-- perbaiki ini
 
 class LoginController extends Controller
 {
@@ -28,10 +28,10 @@ class LoginController extends Controller
         $attempt = Auth::attempt($credentials, $request->boolean('remember'));
 
         if (!$attempt) {
-            return redirect()->back()->with('error', 'incorrect username or password');
+            return redirect()->back()->with('error', 'Incorrect username or password');
         }
-        // $request->session()->invalidate();
-        // $request->session()->regenerateToken();
+
+        $request->session()->regenerate(); // lebih aman
 
         return redirect()->to(RouteServiceProvider::HOME);
     }
@@ -39,11 +39,13 @@ class LoginController extends Controller
     /**
      * Destroy an authenticated session
      */
-    public function destroy(Request $request) {
+    public function destroy(Request $request)
+    {
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect('/');
     }
 }

@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Product;
+use App\Models\StockOpname;
+use Illuminate\Http\Request;
+
+class StockOpnameController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $stockOpnames = StockOpname::with(['product', 'user'])->latest()->get();
+        $products = Product::all();
+        return view('pages.stockOpname.index', compact('stockOpnames', 'products'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'date' => 'required|date',
+            'system_quantity' => 'required|integer|min:0',
+            'actual_quantity' => 'required|integer|min:0',
+            'notes' => 'nullable|string',
+        ]);
+
+        StockOpname::create([
+            'product_id' => $request->product_id,
+            'date' => $request->date,
+            'system_quantity' => $request->system_quantity,
+            'actual_quantity' => $request->actual_quantity,
+            'notes' => $request->notes,
+            'user_id' => auth()->id(),
+        ]);
+
+        return redirect()->route('stock_opnames.index')->with('success', 'Stock Opname berhasil ditambahkan.');
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, StockOpname $stockOpname)
+    {
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'date' => 'required|date',
+            'system_quantity' => 'required|integer|min:0',
+            'actual_quantity' => 'required|integer|min:0',
+            'notes' => 'nullable|string',
+        ]);
+
+        $stockOpname->update([
+            'product_id' => $request->product_id,
+            'date' => $request->date,
+            'system_quantity' => $request->system_quantity,
+            'actual_quantity' => $request->actual_quantity,
+            'notes' => $request->notes,
+            'user_id' => auth()->id(), // kalau mau update selalu dicatat user terakhir yang update
+        ]);
+
+        return redirect()->route('stock_opnames.index')->with('success', 'Stock Opname berhasil diperbarui.');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(StockOpname $stockOpname)
+    {
+        $stockOpname->delete();
+
+        return redirect()->route('stock_opnames.index')->with('success', 'Stock Opname berhasil dihapus.');
+    }
+}
