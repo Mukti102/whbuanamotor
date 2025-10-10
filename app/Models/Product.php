@@ -12,10 +12,17 @@ class Product extends Model
         'code',
         'name',
         'category_id',
-        'unit',
-        'stock',
         'price',
         'supplier_id',
+        'stock_pcs',
+        'stock',
+        'stock_cly',
+
+    ];
+
+    // fill default stock to 0
+    protected $attributes = [
+        'stock' => 0,
     ];
 
     public function category()

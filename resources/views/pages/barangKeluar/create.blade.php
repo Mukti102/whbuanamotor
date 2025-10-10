@@ -21,59 +21,7 @@
         </div>
 
         <section class="section">
-            <form class="card" action="{{ route('stock_outs.store') }}" method="POST">
-                @csrf
-                <div class="card-header d-flex justify-content-between">
-                    <h5 class="card-title">Tambah Data Stock Keluar</h5>
-                </div>
-
-                <div class="card-body">
-                    <div class="row">
-                        {{-- Pilih Produk --}}
-                        <div class="mb-3 col-6">
-                            <label for="product_id" class="form-label">Pilih Product/Barang</label>
-                            <select class="form-select" id="product_id" name="product_id" required>
-                                <option selected disabled>Pilih Product</option>
-                                @foreach ($products as $product)
-                                    <option value="{{ $product->id }}">{{ $product->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        {{-- Quantity --}}
-                        <div class="mb-3 col-6">
-                            <label for="quantity" class="form-label">Quantity</label>
-                            <div class="input-group">
-                                <input type="number" class="form-control" id="quantity" name="quantity" required>
-                                <span class="input-group-text"></span>
-                            </div>
-                        </div>
-
-                        {{-- Tanggal Keluar --}}
-                        <div class="mb-3 col-6">
-                            <label for="date" class="form-label">Tanggal Keluar</label>
-                            <input type="date" class="form-control" id="date" name="date" required>
-                        </div>
-
-                        {{-- Tujuan Barang --}}
-                        <div class="mb-3 col-6">
-                            <label for="destination" class="form-label">Tujuan Barang</label>
-                            <input type="text" class="form-control" id="destination" name="destination" placeholder="Contoh: Cabang A / Customer X">
-                        </div>
-
-                        {{-- Keterangan --}}
-                        <div class="mb-3 col-12">
-                            <label for="note" class="form-label">Keterangan</label>
-                            <textarea name="note" class="form-control" id="note"></textarea>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-footer justify-content-end d-flex">
-                    <button type="submit" class="btn me-2 btn-primary">Simpan</button>
-                    <a href="{{ route('stock_outs.index') }}" class="btn btn-secondary">Batal</a>
-                </div>
-            </form>
+            @livewire('box-create-stock-out',['products' => $products])
         </section>
     </div>
 

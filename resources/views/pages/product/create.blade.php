@@ -34,7 +34,7 @@
                             <input type="text" class="form-control" id="code" name="code" required>
                         </div>
                         <div class="mb-3 col-6">
-                            <label for="name" class="form-label">Nama</label>
+                            <label for="name" class="form-label">Merk</label>
                             <input type="text" class="form-control" id="name" name="name" required>
                         </div>
                         <div class="mb-3 col-6">
@@ -48,22 +48,16 @@
                             </select>
                         </div>
                         <div class="mb-3 col-6">
-                            <label for="unit" class="form-label">Satuan</label>
-                            <select class="form-select" id="unit" name="unit" required
-                                aria-label="Default select example">
-                                <option selected disabled>Pilih Satuan</option>
-                                <option value="kg">Kg</option>
-                                <option value="pcs">Pcs</option>
-                                <option value="box">Box</option>
-                            </select>
+                            <label for="stock_pcs" class="form-label">Stok PCS</label>
+                            <input type="number" class="form-control" id="stock_pcs" name="stock_pcs" required>
                         </div>
                         <div class="mb-3 col-6">
-                            <label for="stock" class="form-label">Stok</label>
-                            <input type="number" class="form-control" id="stock" name="stock" required>
+                            <label for="stock_cly" class="form-label">Stok Cly</label>
+                            <input type="number" class="form-control" id="stock_cly" name="stock_cly" required>
                         </div>
                         <div class="mb-3 col-6">
                             <label for="price" class="form-label">Harga Satuan</label>
-                            <input type="number" class="form-control" id="price" name="price" required>
+                            <input type="number" class="form-control" id="price" name="price" >
                         </div>
                         <div class="mb-3 col-6">
                             <label for="supplier_id" class="form-label">Supplier</label>

@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
 {
@@ -37,15 +38,16 @@ class ProductController extends Controller
             'code' => ['required', 'string', 'min:3', 'unique:products,code'],
             'name' => ['required', 'string', 'min:3'],
             'category_id' => ['required', 'exists:categories,id'],
-            'unit' => ['required', 'in:kg,pcs,box'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'price' => ['required', 'numeric', 'min:0'],
+            'stock_pcs' => ['required', 'integer', 'min:0'],
+            'stock_cly' => ['required', 'integer', 'min:0'],
+            'price' => ['numeric', 'min:0'],
             'supplier_id' => ['required', 'exists:suppliers,id'],
         ]);
         try {
             Product::create($validated);
             return redirect()->route('products.index')->with('success', 'Berhasil Menambahkan Product');
         } catch (\Throwable $th) {
+            Log::info('Error Create Product: ' . $th->getMessage());
             return redirect()->back()->with('error', 'Gagal Menambahkan Product');
         }
     }
@@ -54,7 +56,7 @@ class ProductController extends Controller
      * Display the specified resource.
      */
     public function show(Product $product)
-    {   
+    {
         $product = Product::with('category', 'supplier')->find($product->id);
         return view('pages.product.show', compact('product'));
     }
@@ -78,9 +80,9 @@ class ProductController extends Controller
             'code' => ['required', 'string', 'min:3', 'unique:products,code,' . $product->id],
             'name' => ['required', 'string', 'min:3'],
             'category_id' => ['required', 'exists:categories,id'],
-            'unit' => ['required', 'in:kg,pcs,box'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'price' => ['required', 'numeric', 'min:0'],
+            'stock_pcs' => ['required', 'integer', 'min:0'],
+            'stock_cly' => ['required', 'integer', 'min:0'],
+            'price' => ['numeric', 'min:0'],
             'supplier_id' => ['required', 'exists:suppliers,id'],
         ]);
         try {

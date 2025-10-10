@@ -1,18 +1,18 @@
 <x-app-layout>
     <x-slot:title>
-        Data Product
+        Data Barang
     </x-slot>
     <div class="page-heading">
         <div class="page-title">
             <div class="row">
                 <div class="col-12 col-md-6 order-md-1 order-last">
-                    <h3>Product</h3>
-                    <p class="text-subtitle text-muted">Data Product</p>
+                    <h3>Barang</h3>
+                    <p class="text-subtitle text-muted">Data Barang</p>
                 </div>
                 <div class="col-12 col-md-6 order-md-2 order-first">
                     <nav aria-label="breadcrumb" class="breadcrumb-header float-start float-lg-end">
                         <ol class="breadcrumb">
-                            <li class="breadcrumb-item active" aria-current="page">Product</li>
+                            <li class="breadcrumb-item active" aria-current="page">Barang</li>
                         </ol>
                     </nav>
                 </div>
@@ -22,7 +22,7 @@
         <section class="section">
             <div class="card">
                 <div class="card-header d-flex justify-content-between">
-                    <h5 class="card-title">Data Product</h5>
+                    <h5 class="card-title">Data Barang</h5>
                     <a href="{{ route('products.create') }}" class="btn btn-sm btn-primary">
                         + Tambah
                     </a>
@@ -33,9 +33,10 @@
                         <thead>
                             <tr>
                                 <th>Kode</th>
-                                <th>Nama</th>
+                                <th>Nama Barang</th>
                                 <th>Category</th>
-                                <th>Stock</th>
+                                <th>Stock Pcs</th>
+                                <th>Stock Cly</th>
                                 <th>Harga Satuan</th>
                                 <th>Aksi</th>
                             </tr>
@@ -46,7 +47,8 @@
                                     <td>{{ $product->code }}</td>
                                     <td>{{ $product->name ?? '-' }}</td>
                                     <td>{{ $product->category->name ?? '-' }}</td>
-                                    <td>{{ $product->stock ?? '-' }}</td>
+                                    <td>{{ $product->stock_pcs ?? '-' }}</td>
+                                    <td>{{ $product->stock_cly ?? '-' }}</td>
                                     <td>{{ $product->price ?? '-' }}</td>
                                     <td class="d-flex">
                                         <a href="{{ route('products.show', $product->id) }}"

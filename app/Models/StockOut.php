@@ -8,14 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 class StockOut extends Model
 {
     use HasFactory;
-    protected $fillable = [
-        'product_id',
-        'date',
-        'quantity',
-        'destination',
-        'note',
-        'user_id',
-    ];
+    protected $guarded = ['id'];
+
+    public function items(){
+        return $this->hasMany(StockOutItem::class);
+    }
+
     public function product()
     {
         return $this->belongsTo(Product::class);

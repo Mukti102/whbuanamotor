@@ -63,11 +63,7 @@
                                     <td>: {{ $product->category->name ?? '-' }}</td>
                                 </tr>
                                 <tr>
-                                    <th>Satuan</th>
-                                    <td>: {{ strtoupper($product->unit) }}</td>
-                                </tr>
-                                <tr>
-                                    <th>Stok</th>
+                                    <th>Stok Pc</th>
                                     <td>: {{ number_format($product->stock, 0, ',', '.') }}</td>
                                 </tr>
                                 <tr>

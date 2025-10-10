@@ -28,9 +28,9 @@
                         <a href="{{ route('stock_outs.create') }}" class="btn btn-sm btn-primary">
                             + Tambah
                         </a>
-                        <a href="{{route('stock_outs.print')}}" class="btn btn-sm btn-warning">
+                        {{-- <a href="{{route('stock_outs.print')}}" class="btn btn-sm btn-warning">
                             <i class="fa fa-print"></i>
-                        </a>
+                        </a> --}}
                     </div>
                 </div>
 
@@ -38,9 +38,9 @@
                     <table class="table table-striped" id="table1">
                         <thead>
                             <tr>
-                                <th>Nama Barang</th>
-                                <th>Jumlah</th>
                                 <th>Tanggal Keluar</th>
+                                <th>Jumlah</th>
+                                <th>Total Harga</th>
                                 <th>Tujuan</th>
                                 <th>Nama Staff/Admin</th>
                                 <th>Aksi</th>
@@ -49,13 +49,13 @@
                         <tbody>
                             @forelse ($stockOuts as $stockOut)
                                 <tr>
-                                    <td>{{ $stockOut->product->name }}</td>
-                                    <td>{{ $stockOut->quantity ?? '-' }}</td>
                                     <td>{{ $stockOut->date ? \Carbon\Carbon::parse($stockOut->date)->translatedFormat('d F Y') : '-' }}</td>
-                                    <td>{{ $stockOut->destination ?? '-' }}</td>
+                                    <td>{{ $stockOut->total_items ?? '-' }}</td>
+                                    <td>{{ $stockOut->final_price ?? '-' }}</td>
+                                    <td>{{ $stockOut->costumer_name ?? '-' }}</td>
                                     <td>{{ $stockOut->user->name ?? '-' }}</td>
                                     <td class="d-flex">
-                                        <button type="button" class="btn me-2 btn-sm btn-info btn-detail"
+                                        {{-- <button type="button" class="btn me-2 btn-sm btn-info btn-detail"
                                             data-bs-toggle="modal" data-bs-target="#detailModal"
                                             data-product="{{ $stockOut->product->name }}"
                                             data-quantity="{{ $stockOut->quantity }}"
@@ -64,7 +64,7 @@
                                             data-user="{{ $stockOut->user->name ?? '-' }}"
                                             data-note="{{ $stockOut->note ?? '-' }}">
                                             <i class="fa-solid fa-eye text-white"></i>
-                                        </button>
+                                        </button> --}}
 
                                         <a href="{{ route('stock_outs.edit', $stockOut->id) }}"
                                             class="btn me-2 btn-sm btn-warning">

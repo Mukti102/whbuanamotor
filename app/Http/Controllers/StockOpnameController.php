@@ -26,16 +26,20 @@ class StockOpnameController extends Controller
         $request->validate([
             'product_id' => 'required|exists:products,id',
             'date' => 'required|date',
-            'system_quantity' => 'required|integer|min:0',
-            'actual_quantity' => 'required|integer|min:0',
+            'system_qty_pcs' => 'required|integer|min:0',
+            'system_qty_cly' => 'required|integer|min:0',
+            'actual_qty_pcs' => 'required|integer|min:0',
+            'actual_qty_cly' => 'required|integer|min:0',
             'notes' => 'nullable|string',
-        ]);
+        ]); 
 
         StockOpname::create([
             'product_id' => $request->product_id,
             'date' => $request->date,
-            'system_quantity' => $request->system_quantity,
-            'actual_quantity' => $request->actual_quantity,
+            'system_qty_pcs' => $request->system_qty_pcs,
+            'system_qty_cly' => $request->system_qty_cly,
+            'actual_qty_pcs' => $request->actual_qty_pcs,
+            'actual_qty_cly' => $request->actual_qty_cly,
             'notes' => $request->notes,
             'user_id' => auth()->id(),
         ]);
@@ -51,16 +55,20 @@ class StockOpnameController extends Controller
         $request->validate([
             'product_id' => 'required|exists:products,id',
             'date' => 'required|date',
-            'system_quantity' => 'required|integer|min:0',
-            'actual_quantity' => 'required|integer|min:0',
+            'system_qty_pcs' => 'required|integer|min:0',
+            'system_qty_cly' => 'required|integer|min:0',
+            'actual_qty_pcs' => 'required|integer|min:0',
+            'actual_qty_cly' => 'required|integer|min:0',
             'notes' => 'nullable|string',
         ]);
 
         $stockOpname->update([
             'product_id' => $request->product_id,
             'date' => $request->date,
-            'system_quantity' => $request->system_quantity,
-            'actual_quantity' => $request->actual_quantity,
+            'system_qty_pcs' => $request->system_qty_pcs,
+            'system_qty_cly' => $request->system_qty_cly,
+            'actual_qty_pcs' => $request->actual_qty_pcs,
+            'actual_qty_cly' => $request->actual_qty_cly,
             'notes' => $request->notes,
             'user_id' => auth()->id(), // kalau mau update selalu dicatat user terakhir yang update
         ]);

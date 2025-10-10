@@ -84,6 +84,7 @@ class StockOutController extends Controller
     public function edit(StockOut $stockOut)
     {
         $products = Product::all();
+        $stockOut->load('product','items','user');
         return view('pages.barangKeluar.edit', compact('stockOut', 'products'));
     }
 

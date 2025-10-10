@@ -84,6 +84,7 @@ class StockInController extends Controller
     public function edit(StockIn $stockIn)
     {
         $products = Product::all();
+        $stockIn->load('product','user','items');
         return view('pages.barangMasuk.edit', compact('stockIn', 'products'));
     }
 

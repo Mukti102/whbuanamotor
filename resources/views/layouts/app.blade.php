@@ -15,6 +15,7 @@
 
     <link rel="stylesheet" href="/assets/compiled/css/table-datatable.css" />
     <link rel="stylesheet" href="/assets/compiled/css/app.css" />
+    @livewireStyles
 
 </head>
 
@@ -72,7 +73,7 @@
             });
         });
     </script>
-
+    @livewireScripts
 </body>
 
 </html>

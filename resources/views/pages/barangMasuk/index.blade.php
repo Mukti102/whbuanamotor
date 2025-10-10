@@ -28,9 +28,9 @@
                         <a href="{{ route('stock_ins.create') }}" class="btn btn-sm btn-primary">
                             + Tambah
                         </a>
-                        <a href="{{ route('stock_ins.print') }}" class="btn btn-sm btn-warning">
+                        {{-- <a href="{{ route('stock_ins.print') }}" class="btn btn-sm btn-warning">
                             <i class="fa fa-print"></i>
-                        </a>
+                        </a> --}}
                     </div>
                 </div>
 
@@ -38,9 +38,10 @@
                     <table class="table table-striped" id="table1">
                         <thead>
                             <tr>
-                                <th>Nama Barang</th>
+                                <th>Tanggal</th>
+                                <th>Nama Supplier</th>
                                 <th>Jumlah</th>
-                                <th>Tanggal Masuk</th>
+                                <th>Total Harga</th>
                                 <th>Nama Staff/Admin</th>
                                 <th>Aksi</th>
                             </tr>
@@ -48,30 +49,31 @@
                         <tbody>
                             @forelse ($stockIns as $stockIn)
                                 <tr>
-                                    <td>{{ $stockIn->product->name }}</td>
-                                    <td>{{ $stockIn->quantity ?? '-' }}</td>
-                                    <td>{{ $stockIn->date ? \Carbon\Carbon::parse($stockIn->date)->translatedFormat('d F Y') : '-' }}</td>
+                                    <td>{{ $stockIn->date ? \Carbon\Carbon::parse($stockIn->date)->translatedFormat('d F Y') : '-' }}
+                                    </td>
+                                    <td>{{ $stockIn->supplier_name ?? '-' }}</td>
+                                    <td>{{ $stockIn->total_items ?? '-' }}</td>
+                                    <td>{{ $stockIn->total_items ?? '-' }}</td>
                                     <td>{{ $stockIn->user->name ?? '-' }}</td>
                                     <td class="d-flex">
-                                        <button type="button" 
-                                            class="btn me-2 btn-sm btn-info btn-detail"
-                                            data-bs-toggle="modal" 
-                                            data-bs-target="#detailModal"
-                                            data-product="{{ $stockIn->product->name }}"
-                                            data-quantity="{{ $stockIn->quantity }}"
+                                        {{-- <button type="button" class="btn me-2 btn-sm btn-info btn-detail"
+                                            data-bs-toggle="modal" data-bs-target="#detailModal"
+                                            data-product="{{ $stockIn->items->pluck('product.name')->join(', ') }}"
+                                            data-quantity="{{ $stockIn->items->sum('quantity') }}"
                                             data-date="{{ $stockIn->date ? \Carbon\Carbon::parse($stockIn->date)->translatedFormat('d F Y') : '-' }}"
                                             data-user="{{ $stockIn->user->name ?? '-' }}"
                                             data-note="{{ $stockIn->note ?? '-' }}">
                                             <i class="fa-solid fa-eye text-white"></i>
-                                        </button>
+                                        </button> --}}
+
 
                                         <a href="{{ route('stock_ins.edit', $stockIn->id) }}"
                                             class="btn me-2 btn-sm btn-warning">
                                             <i class="fa-solid fa-pen-to-square"></i>
                                         </a>
 
-                                        <form action="{{ route('stock_ins.destroy', $stockIn->id) }}" 
-                                              class="delete-form" method="POST">
+                                        <form action="{{ route('stock_ins.destroy', $stockIn->id) }}"
+                                            class="delete-form" method="POST">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-danger">
@@ -104,23 +106,23 @@
                     <table class="table table-bordered">
                         <tr>
                             <th>Nama Barang</th>
-                            <td id="detailProduct"></td>
+                            <td id="detailProduct">-</td>
                         </tr>
                         <tr>
                             <th>Jumlah</th>
-                            <td id="detailQuantity"></td>
+                            <td id="detailQuantity">-</td>
                         </tr>
                         <tr>
                             <th>Tanggal Masuk</th>
-                            <td id="detailDate"></td>
+                            <td id="detailDate">-</td>
                         </tr>
                         <tr>
                             <th>Staff/Admin</th>
-                            <td id="detailUser"></td>
+                            <td id="detailUser">-</td>
                         </tr>
                         <tr>
                             <th>Keterangan</th>
-                            <td id="detailNote"></td>
+                            <td id="detailNote">-</td>
                         </tr>
                     </table>
                 </div>
@@ -131,17 +133,20 @@
         </div>
     </div>
 
+
     <!-- Script untuk isi data ke modal -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const detailButtons = document.querySelectorAll('.btn-detail');
             detailButtons.forEach(button => {
                 button.addEventListener('click', function() {
-                    document.getElementById('detailProduct').textContent = this.dataset.product;
-                    document.getElementById('detailQuantity').textContent = this.dataset.quantity;
-                    document.getElementById('detailDate').textContent = this.dataset.date;
-                    document.getElementById('detailUser').textContent = this.dataset.user;
-                    document.getElementById('detailNote').textContent = this.dataset.note;
+                    document.getElementById('detailProduct').textContent = this.dataset.product ||
+                        '-';
+                    document.getElementById('detailQuantity').textContent = this.dataset.quantity ||
+                        '-';
+                    document.getElementById('detailDate').textContent = this.dataset.date || '-';
+                    document.getElementById('detailUser').textContent = this.dataset.user || '-';
+                    document.getElementById('detailNote').textContent = this.dataset.note || '-';
                 });
             });
         });

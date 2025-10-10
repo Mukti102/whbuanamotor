@@ -3,7 +3,7 @@
     <x-mazer-sidebar-item icon="fa fa-user" :active="request()->routeIs('users*')" :link="route('users.index')" name="Pengguna" />
     <x-mazer-sidebar-item icon="fa fa-users" :active="request()->routeIs('suppliers*')" :link="route('suppliers.index')" name="Supplier" />
     <x-mazer-sidebar-item icon="bi bi-grid-fill" :active="request()->routeIs('categories*')" :link="route('categories.index')" name="Category" />
-    <x-mazer-sidebar-item icon="fa-solid fa-box" :active="request()->routeIs('products*')" :link="route('products.index')" name="Product" />
+    <x-mazer-sidebar-item icon="fa-solid fa-box" :active="request()->routeIs('products*')" :link="route('products.index')" name="Barang" />
     <x-mazer-sidebar-item icon="fa-solid fa-boxes-packing" :active="request()->routeIs('stock_ins*')" :link="route('stock_ins.index')" name="Stock Barang Masuk" />
     <x-mazer-sidebar-item icon="fa-solid fa-box-open" :active="request()->routeIs('stock_outs*')" :link="route('stock_outs.index')" name="Stock Barang Keluar" />
     <x-mazer-sidebar-item icon="fa-solid fa-boxes-stacked" :active="request()->routeIs('stock_opnames*')" :link="route('stock_opnames.index')" name="Stock Opname" />

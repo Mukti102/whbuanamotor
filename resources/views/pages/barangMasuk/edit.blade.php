@@ -22,62 +22,7 @@
         </div>
 
         <section class="section">
-            <form class="card" action="{{ route('stock_ins.update', $stockIn->id) }}" method="POST">
-                @csrf
-                @method('PUT')
-
-                <div class="card-header d-flex justify-content-between">
-                    <h5 class="card-title">Edit Data Stock Product</h5>
-                </div>
-
-                <div class="card-body">
-                    <div class="row">
-                        <!-- Product -->
-                        <div class="mb-3 col-6">
-                            <label for="product_id" class="form-label">Pilih Product/Barang</label>
-                            <select class="form-select" id="product_id" name="product_id" required>
-                                <option disabled>Pilih Product</option>
-                                @foreach ($products as $product)
-                                    <option value="{{ $product->id }}"
-                                        {{ $stockIn->product_id == $product->id ? 'selected' : '' }}>
-                                        {{ $product->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Quantity -->
-                        <div class="mb-3 col-6">
-                            <label for="quantity" class="form-label">Quantity</label>
-                            <div class="input-group">
-                                <input type="number" class="form-control" id="quantity" name="quantity"
-                                    value="{{ old('quantity', $stockIn->quantity) }}" required>
-                                <span class="input-group-text">
-                                    {{ $stockIn->product->unit ?? '' }}
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Date -->
-                        <div class="mb-3 col-6">
-                            <label for="date" class="form-label">Tanggal Masuk</label>
-                            <input type="date" class="form-control" id="date" name="date"
-                                value="{{ old('date', $stockIn->date) }}" required>
-                        </div>
-
-                        <!-- Note -->
-                        <div class="mb-3 col-6">
-                            <label for="note" class="form-label">Keterangan</label>
-                            <textarea name="note" class="form-control" id="note">{{ old('note', $stockIn->note) }}</textarea>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-footer justify-content-end d-flex">
-                    <button type="submit" class="btn me-2 btn-primary">Update</button>
-                    <a href="{{ route('stock_ins.index') }}" class="btn btn-secondary">Batal</a>
-                </div>
-            </form>
+           @livewire('update-box-stock-in', ['products' => $products, 'stockIn' => $stockIn])
         </section>
     </div>
 

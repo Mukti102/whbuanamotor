@@ -37,7 +37,7 @@
                                 value="{{ old('code', $product->code) }}" required>
                         </div>
                         <div class="mb-3 col-6">
-                            <label for="name" class="form-label">Nama</label>
+                            <label for="name" class="form-label">Merk</label>
                             <input type="text" class="form-control" id="name" name="name" 
                                 value="{{ old('name', $product->name) }}" required>
                         </div>
@@ -53,19 +53,16 @@
                                 @endforeach
                             </select>
                         </div>
+                        
                         <div class="mb-3 col-6">
-                            <label for="unit" class="form-label">Satuan</label>
-                            <select class="form-select" id="unit" name="unit" required>
-                                <option disabled>Pilih Satuan</option>
-                                <option value="kg" {{ $product->unit == 'kg' ? 'selected' : '' }}>Kg</option>
-                                <option value="pcs" {{ $product->unit == 'pcs' ? 'selected' : '' }}>Pcs</option>
-                                <option value="box" {{ $product->unit == 'box' ? 'selected' : '' }}>Box</option>
-                            </select>
+                            <label for="stock_pcs" class="form-label">Stok Pcs</label>
+                            <input type="number" class="form-control" id="stock_pcs" name="stock_pcs" 
+                                value="{{ old('stock_pcs', $product->stock) }}" required>
                         </div>
                         <div class="mb-3 col-6">
-                            <label for="stock" class="form-label">Stok</label>
-                            <input type="number" class="form-control" id="stock" name="stock" 
-                                value="{{ old('stock', $product->stock) }}" required>
+                            <label for="stock_cly" class="form-label">Stok Cly</label>
+                            <input type="number" class="form-control" id="stock_cly" name="stock_cly" 
+                                value="{{ old('stock_cly', $product->stock) }}" required>
                         </div>
                         <div class="mb-3 col-6">
                             <label for="price" class="form-label">Harga Satuan</label>

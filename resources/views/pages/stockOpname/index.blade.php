@@ -35,9 +35,12 @@
                             <tr>
                                 <th>Produk</th>
                                 <th>Tanggal</th>
-                                <th>Qty Sistem</th>
-                                <th>Qty Aktual</th>
-                                <th>Selisih</th>
+                                <th>Qty Pcs Sistem</th>
+                                <th>Qty Cly Sistem</th>
+                                <th>Qty Pcs Aktual</th>
+                                <th>Qty Cly Aktual</th>
+                                <th>Selisih Stock Pcs</th>
+                                <th>Selisih Stock Cly</th>
                                 <th>Catatan</th>
                                 <th>Aksi</th>
                             </tr>
@@ -46,13 +49,14 @@
                             @forelse ($stockOpnames as $opname)
                                 <tr>
                                     <td>{{ $opname->product->name }}</td>
-                                    <td>{{ $opname->date }}</td>
-                                    <td>{{ $opname->system_quantity }}</td>
-                                    <td>{{ $opname->actual_quantity }}</td>
-                                    <td class="{{ $opname->difference < 0 ? 'text-danger' : 'text-success' }}">
-                                        {{ $opname->difference }}
-                                    </td>
-                                    <td>{{ $opname->notes ?? '-' }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($opname->date)->format('d F Y') }}</td>
+
+                                    <td>{{ $opname->system_qty_pcs }}</td>
+                                    <td>{{ $opname->system_qty_cly }}</td>
+                                    <td>{{ $opname->actual_qty_pcs }}</td>
+                                    <td>{{ $opname->actual_qty_cly }}</td>
+                                    <td>{{ $opname->difference_pcs }}</td>
+                                    <td>{{ $opname->difference_cly }}</td>
                                     <td class="d-flex">
                                         {{-- View --}}
                                         <button type="button" class="btn me-2 btn-sm btn-info" data-bs-toggle="modal"
@@ -92,12 +96,18 @@
                                                         {{ $opname->product->name }}</li>
                                                     <li class="list-group-item"><strong>Tanggal:</strong>
                                                         {{ $opname->date }}</li>
-                                                    <li class="list-group-item"><strong>Qty Sistem:</strong>
-                                                        {{ $opname->system_quantity }}</li>
-                                                    <li class="list-group-item"><strong>Qty Aktual:</strong>
-                                                        {{ $opname->actual_quantity }}</li>
-                                                    <li class="list-group-item"><strong>Selisih:</strong>
-                                                        {{ $opname->difference }}</li>
+                                                    <li class="list-group-item"><strong>Qty Pcs Sistem:</strong>
+                                                        {{ $opname->system_qty_pcs }}</li>
+                                                    <li class="list-group-item"><strong>Qty Cly Sistem:</strong>
+                                                        {{ $opname->system_qty_cly }}</li>
+                                                    <li class="list-group-item"><strong>Qty Pcs Aktual:</strong>
+                                                        {{ $opname->actual_qty_pcs }}</li>
+                                                    <li class="list-group-item"><strong>Qty Cly Aktual:</strong>
+                                                        {{ $opname->actual_qty_cly }}</li>
+                                                    <li class="list-group-item"><strong>Selisih Stock Pcs:</strong>
+                                                        {{ $opname->difference_pcs }}</li>
+                                                    <li class="list-group-item"><strong>Selisih Stock Cly:</strong>
+                                                        {{ $opname->difference_cly }}</li>
                                                     <li class="list-group-item"><strong>Catatan:</strong>
                                                         {{ $opname->notes ?? '-' }}</li>
                                                 </ul>
@@ -142,17 +152,29 @@
                                                             value="{{ $opname->date }}" required>
                                                     </div>
                                                     <div class="mb-3">
-                                                        <label class="form-label">Qty Sistem</label>
-                                                        <input type="number" class="form-control"
-                                                            name="system_quantity" readonly
-                                                            value="{{ $opname->system_quantity }}" required>
+                                                        <label class="form-label">Stock Pcs Sistem</label>
+                                                        <input type="number" class="form-control" name="system_qty_pcs"
+                                                            readonly value="{{ $opname->system_qty_pcs }}" required>
                                                     </div>
                                                     <div class="mb-3">
-                                                        <label class="form-label">Qty Aktual</label>
-                                                        <input type="number" class="form-control"
-                                                            name="actual_quantity"
-                                                            value="{{ $opname->actual_quantity }}" required>
+                                                        <label class="form-label">Stock Cly Sistem</label>
+                                                        <input type="number" class="form-control" name="system_qty_cly"
+                                                            readonly value="{{ $opname->system_qty_cly }}" required>
                                                     </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Stock Pcs Aktual</label>
+                                                        <input type="number" class="form-control"
+                                                            name="actual_qty_pcs"
+                                                            value="{{ $opname->actual_qty_pcs }}" required>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Stock Cly Aktual</label>
+                                                        <input type="number" class="form-control"
+                                                            name="actual_qty_cly"
+                                                            value="{{ $opname->actual_qty_cly }}" required>
+                                                    </div>
+
                                                     <div class="mb-3">
                                                         <label class="form-label">Catatan</label>
                                                         <textarea class="form-control" name="notes" rows="3">{{ $opname->notes }}</textarea>
@@ -202,13 +224,25 @@
                                     <input type="date" class="form-control" name="date" required>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Qty Sistem</label>
-                                    <input type="number" class="form-control" name="system_quantity" readonly required>
+                                    <label class="form-label">Stock Pcs Sistem</label>
+                                    <input type="number" class="form-control" name="system_qty_pcs" readonly
+                                        required>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Qty Aktual</label>
-                                    <input type="number" class="form-control" name="actual_quantity" required>
+                                    <label class="form-label">Stock Cly Sistem</label>
+                                    <input type="number" class="form-control" name="system_qty_cly" readonly
+                                        required>
                                 </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Stock Pcs Actual</label>
+                                    <input type="number" class="form-control" name="actual_qty_pcs" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Stock Cly Actual</label>
+                                    <input type="number" class="form-control" name="actual_qty_cly" required>
+                                </div>
+
                                 <div class="mb-3">
                                     <label class="form-label">Catatan</label>
                                     <textarea class="form-control" name="notes" rows="3"></textarea>
@@ -235,11 +269,18 @@
                 select.addEventListener("change", function() {
                     const productId = this.value;
                     const form = this.closest("form");
-                    const systemQtyInput = form.querySelector("input[name='system_quantity']");
+                    const systemQtyPcsInput = form.querySelector("input[name='system_qty_pcs']");
+                    const systemQtyClyInput = form.querySelector("input[name='system_qty_cly']");
 
                     if (productId) {
                         const product = products.find(p => p.id == productId);
-                        systemQtyInput.value = product ? product.stock : 0;
+                        if (product) {
+                            systemQtyPcsInput.value = product.stock_pcs || 0;
+                            systemQtyClyInput.value = product.stock_cly || 0;
+                        } else {
+                            systemQtyPcsInput.value = "";
+                            systemQtyClyInput.value = "";
+                        }
                     } else {
                         systemQtyInput.value = "";
                     }
