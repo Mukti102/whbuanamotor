@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\StockIn;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class StockInController extends Controller
 {
@@ -30,24 +31,7 @@ class StockInController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'product_id' => 'required|exists:products,id',
-            'date' => 'required',
-            'quantity' => 'required|integer|min:1',
-            // 'source' => 'nullable|string',
-            'note' => 'nullable|string',
-        ]);
-        try {
-            $validated['user_id'] = auth()->id();
-            StockIn::create($validated);
-            $this->updateStockProduct($validated['product_id'], $validated['quantity']);
-            return redirect()->route('stock_ins.index')->with('success', 'Data barang masuk berhasil ditambahkan');
-        } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage()])->withInput();
-        }
-    }
+    public function store(Request $request) {}
 
     /**
      * Display the specified resource.
@@ -84,35 +68,14 @@ class StockInController extends Controller
     public function edit(StockIn $stockIn)
     {
         $products = Product::all();
-        $stockIn->load('product','user','items');
+        $stockIn->load('product', 'user', 'items');
         return view('pages.barangMasuk.edit', compact('stockIn', 'products'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, StockIn $stockIn)
-    {
-        $validated = $request->validate([
-            'product_id' => 'required|exists:products,id',
-            'date' => 'required',
-            'quantity' => 'required|integer|min:1',
-            // 'source' => 'nullable|string',
-            'note' => 'nullable|string',
-        ]);
-        try {
-            $validated['user_id'] = auth()->id();
-            $oldQuantity = $stockIn->quantity;
-            $stockIn->update($validated);
-            $quantityDifference = $validated['quantity'] - $oldQuantity;
-            if ($quantityDifference != 0) {
-                $this->updateStockProduct($validated['product_id'], $quantityDifference);
-            }
-            return redirect()->route('stock_ins.index')->with('success', 'Data barang masuk berhasil diupdate');
-        } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Terjadi kesalahan saat mengupdate data: ' . $e->getMessage()])->withInput();
-        }
-    }
+    public function update(Request $request, StockIn $stockIn) {}
 
     /**
      * Remove the specified resource from storage.
@@ -120,21 +83,37 @@ class StockInController extends Controller
     public function destroy(StockIn $stockIn)
     {
         try {
-            $quantity = $stockIn->quantity;
-            $productId = $stockIn->product_id;
+            DB::beginTransaction();
+            foreach ($stockIn->items as $item) {
+                $this->updateStockProduct($item->product_id, -$item->stock_pcs, -$item->stock_cly);
+            }
             $stockIn->delete();
-            $this->updateStockProduct($productId, -$quantity);
+            DB::commit();
             return redirect()->route('stock_ins.index')->with('success', 'Data barang masuk berhasil dihapus');
         } catch (\Exception $e) {
+            DB::rollBack();
             return back()->withErrors(['error' => 'Terjadi kesalahan saat menghapus data: ' . $e->getMessage()]);
         }
     }
 
-    protected function updateStockProduct($productId, $quantity)
+    public function printPdf()
+    {
+        $stockIns = \App\Models\StockIn::with('user')->get();
+
+        $pdf = Pdf::loadView('pages.barangMasuk.print', compact('stockIns'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->stream('data-barang-masuk.pdf');
+        // Jika ingin langsung download:
+        // return $pdf->download('data-barang-masuk.pdf');
+    }
+
+    protected function updateStockProduct($productId, $pcs, $cly)
     {
         $product = Product::find($productId);
         if ($product) {
-            $product->stock += $quantity;
+            $product->stock_pcs += $pcs;
+            $product->stock_cly += $cly;
             $product->save();
         }
     }

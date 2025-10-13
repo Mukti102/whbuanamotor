@@ -33,10 +33,12 @@ Route::group(['middleware' => 'auth', 'prefix' => '/'], function() {
     Route::resource('suppliers',SupplierController::class);
     Route::resource('categories',CategoryController::class);
     Route::resource('products', ProductController::class);
+    Route::get('/products/print/pdf', [ProductController::class, 'printPdf'])->name('products.print.pdf');
+    Route::post('import/products',[ProductController::class,'import'])->name('product.import');
     Route::resource('stock_ins',StockInController::class);
-    Route::get('print-stock-in',[StockInController::class,'print'])->name('stock_ins.print');
+    Route::get('/stock-ins/print/pdf', [StockInController::class, 'printPdf'])->name('stock_ins.print.pdf');
     Route::resource('stock_outs',StockOutController::class);
-    Route::get('print-stock-out',[StockOutController::class,'print'])->name('stock_outs.print');
+    Route::get('/stock-outs/print/pdf', [StockOutController::class, 'printPdf'])->name('stock_outs.print.pdf');
     Route::resource('stock_opnames', StockOpnameController::class);
     Route::get('settings',[SettingController::class,'index'])->name('settings.index');
     Route::post('settings',[SettingController::class,'update'])->name('settings.update');

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $title }} - {{ config('app.name') }}</title>
     @vite(['resources/sass/app.scss', 'resources/sass/themes/dark/app-dark.scss'])
+    <link rel="stylesheet" href="/assets/extensions/choices.js/public/assets/styles/choices.css">
     <link rel="shortcut icon" href="{{ asset('storage/' . $settings['favicon']) }}" type="image/x-icon">
     <link rel="shortcut icon" href="{{ asset('storage/' . $settings['favicon']) }}" type="image/png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
@@ -42,6 +43,9 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="/assets/extensions/simple-datatables/umd/simple-datatables.js"></script>
     <script src="/assets/static/js/pages/simple-datatables.js"></script>
+    <script src="/assets/extensions/choices.js/public/assets/scripts/choices.js"></script>
+    <script src="/assets/static/js/pages/form-element-select.js"></script>
+
 
     {{-- Komponen Toast --}}
     <x-alert />
@@ -73,6 +77,7 @@
             });
         });
     </script>
+   
     @livewireScripts
 </body>
 

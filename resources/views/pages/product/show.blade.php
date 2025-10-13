@@ -63,9 +63,14 @@
                                     <td>: {{ $product->category->name ?? '-' }}</td>
                                 </tr>
                                 <tr>
-                                    <th>Stok Pc</th>
-                                    <td>: {{ number_format($product->stock, 0, ',', '.') }}</td>
+                                    <th>Stok Pcs</th>
+                                    <td>: {{$product->stock_pcs}}</td>
                                 </tr>
+                                <tr>
+                                    <th>Stok Cly</th>
+                                    <td>: {{$product->stock_cly}}</td>
+                                </tr>
+
                                 <tr>
                                     <th>Harga</th>
                                     <td>: Rp {{ number_format($product->price, 0, ',', '.') }}</td>

@@ -5,8 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Supplier;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ProductController extends Controller
 {
@@ -40,7 +43,6 @@ class ProductController extends Controller
             'category_id' => ['required', 'exists:categories,id'],
             'stock_pcs' => ['required', 'integer', 'min:0'],
             'stock_cly' => ['required', 'integer', 'min:0'],
-            'price' => ['numeric', 'min:0'],
             'supplier_id' => ['required', 'exists:suppliers,id'],
         ]);
         try {
@@ -50,6 +52,61 @@ class ProductController extends Controller
             Log::info('Error Create Product: ' . $th->getMessage());
             return redirect()->back()->with('error', 'Gagal Menambahkan Product');
         }
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls',
+        ]);
+
+        try {
+            $data = Excel::toArray([], $request->file('file'))[0]; // sheet pertama
+
+            foreach ($data as $index => $row) {
+                if ($index === 0) continue; // skip header
+
+                $code = trim($row[0] ?? '');
+                $name = trim($row[1] ?? '');
+                $category_name = trim($row[2] ?? '');
+                $stock_cly = (int)($row[3] ?? 0);
+                $stock_pcs = (int)($row[4] ?? 0);
+                $supplier_name = trim($row[5] ?? '');
+
+                // Pastikan kategori & supplier ditemukan atau dibuat
+                $category = Category::firstOrCreate(['name' => $category_name]);
+                $supplier = Supplier::firstOrCreate(['name' => $supplier_name]);
+
+                // Insert/update produk
+                Product::updateOrCreate(
+                    ['code' => $code],
+                    [
+                        'name' => $name,
+                        'stock_cly' => $stock_cly,
+                        'stock_pcs' => $stock_pcs,
+                        'category_id' => $category->id,
+                        'supplier_id' => $supplier->id,
+                    ]
+                );
+            }
+
+            return redirect()->back()->with('success', 'Data produk berhasil diimport.');
+        } catch (Exception $e) {
+            Log::info('error import product', ['message' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Gagal mengimpor file: ' . $e->getMessage());
+        }
+    }
+
+    public function printPdf()
+    {
+        $products = \App\Models\Product::with('category')->get();
+
+        $pdf = Pdf::loadView('pages.product.print', compact('products'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->stream('data-barang.pdf');
+        // Atau jika ingin langsung download:
+        // return $pdf->download('data-barang.pdf');
     }
 
     /**

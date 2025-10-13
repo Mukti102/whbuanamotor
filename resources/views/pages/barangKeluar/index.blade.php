@@ -25,12 +25,13 @@
                 <div class="card-header d-flex justify-content-between">
                     <h5 class="card-title">Data Barang Keluar</h5>
                     <div class="d-flex gap-2">
+                        <a href="{{ route('stock_outs.print.pdf') }}" target="_blank" class="btn btn-sm btn-danger">
+                            <i class="fa-solid fa-file-pdf me-1"></i> Print PDF
+                        </a>
                         <a href="{{ route('stock_outs.create') }}" class="btn btn-sm btn-primary">
                             + Tambah
                         </a>
-                        {{-- <a href="{{route('stock_outs.print')}}" class="btn btn-sm btn-warning">
-                            <i class="fa fa-print"></i>
-                        </a> --}}
+
                     </div>
                 </div>
 
@@ -39,8 +40,8 @@
                         <thead>
                             <tr>
                                 <th>Tanggal Keluar</th>
-                                <th>Jumlah</th>
-                                <th>Total Harga</th>
+                                <th>Total Cly</th>
+                                <th>Total Pcs</th>
                                 <th>Tujuan</th>
                                 <th>Nama Staff/Admin</th>
                                 <th>Aksi</th>
@@ -49,9 +50,10 @@
                         <tbody>
                             @forelse ($stockOuts as $stockOut)
                                 <tr>
-                                    <td>{{ $stockOut->date ? \Carbon\Carbon::parse($stockOut->date)->translatedFormat('d F Y') : '-' }}</td>
-                                    <td>{{ $stockOut->total_items ?? '-' }}</td>
-                                    <td>{{ $stockOut->final_price ?? '-' }}</td>
+                                    <td>{{ $stockOut->date ? \Carbon\Carbon::parse($stockOut->date)->translatedFormat('d F Y') : '-' }}
+                                    </td>
+                                    <td>{{ $stockOut->total_cly ?? '-' }}</td>
+                                    <td>{{ $stockOut->total_pcs ?? '-' }}</td>
                                     <td>{{ $stockOut->costumer_name ?? '-' }}</td>
                                     <td>{{ $stockOut->user->name ?? '-' }}</td>
                                     <td class="d-flex">
@@ -145,7 +147,8 @@
                     document.getElementById('detailProduct').textContent = this.dataset.product;
                     document.getElementById('detailQuantity').textContent = this.dataset.quantity;
                     document.getElementById('detailDate').textContent = this.dataset.date;
-                    document.getElementById('detailDestination').textContent = this.dataset.destination;
+                    document.getElementById('detailDestination').textContent = this.dataset
+                        .destination;
                     document.getElementById('detailUser').textContent = this.dataset.user;
                     document.getElementById('detailNote').textContent = this.dataset.note;
                 });

@@ -92,66 +92,68 @@
                 </div>
             </div>
             <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title">Data Stock Product Hampir Habis</h5>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Data Stok Produk Hampir Habis</h5>
                 </div>
+
                 <div class="card-body">
-                    <div class="row">
-                        <table class="table table-striped" id="table1">
-                            <thead>
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle" id="table1">
+                            <thead class="table-light">
                                 <tr>
                                     <th>Kode</th>
                                     <th>Nama</th>
-                                    <th>Category</th>
-                                    <th>Stock</th>
-                                    <th>Harga Satuan</th>
+                                    <th>Kategori</th>
+                                    <th>Stok Pcs</th>
+                                    <th>Stok Cly</th>
                                     <th>Status</th>
                                     <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse ($products as $product)
+                                    @php
+                                        // Hitung status stok berdasarkan stok pcs
+                                        $status =
+                                            $product->stock_pcs == 0
+                                                ? 'Stok Habis'
+                                                : ($product->stock_pcs < 10
+                                                    ? 'Stok Menipis'
+                                                    : 'Stok Tersedia');
+
+                                        $badgeClass =
+                                            $product->stock_pcs == 0
+                                                ? 'bg-danger'
+                                                : ($product->stock_pcs < 10
+                                                    ? 'bg-warning text-dark'
+                                                    : 'bg-success');
+                                    @endphp
+
                                     <tr>
                                         <td>{{ $product->code }}</td>
                                         <td>{{ $product->name ?? '-' }}</td>
                                         <td>{{ $product->category->name ?? '-' }}</td>
-                                        <td>{{ $product->stock ?? '-' }}</td>
-                                        <td>{{ $product->price ?? '-' }}</td>
-                                        @php
-                                            $status =
-                                                $product->stock == 0
-                                                    ? 'Stock Habis'
-                                                    : ($product->stock < 10
-                                                        ? 'Stock Menipis'
-                                                        : 'Stock Tersedia');
-    
-                                            $badgeClass =
-                                                $product->stock == 0
-                                                    ? 'badge-danger'
-                                                    : ($product->stock < 10
-                                                        ? 'badge-warning'
-                                                        : 'badge-success');
-                                        @endphp
-    
+                                        <td>{{ $product->stock_pcs ?? '-' }}</td>
+                                        <td>{{ $product->stock_cly ?? '-' }}</td>
                                         <td>
                                             <span class="badge {{ $badgeClass }}">{{ $status }}</span>
                                         </td>
-    
                                         <td class="d-flex">
                                             <a href="{{ route('products.show', $product->id) }}"
-                                                class="btn me-2 btn-sm btn-info">
+                                                class="btn btn-sm btn-info me-2">
                                                 <i class="fa-solid fa-eye text-white"></i>
                                             </a>
-    
+
                                             <a href="{{ route('products.edit', $product->id) }}"
-                                                class="btn me-2 btn-sm btn-warning">
+                                                class="btn btn-sm btn-warning me-2">
                                                 <i class="fa-solid fa-pen-to-square"></i>
                                             </a>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="text-center">No products found.</td>
+                                        <td colspan="8" class="text-center">Tidak ada produk dengan stok menipis.
+                                        </td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -159,6 +161,7 @@
                     </div>
                 </div>
             </div>
+
         </section>
     </div>
 </x-app-layout>

@@ -7,40 +7,106 @@ use App\Models\StockIn;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
+use Livewire\WithFileUploads;
+use Maatwebsite\Excel\Facades\Excel;
 
 class UpdateBoxStockIn extends Component
 {
+
+    use WithFileUploads;
+
+
     public $date;
     public $supplier_name;
-    public $tax = 0;  // kamu bisa gunakan sebagai persentase (misalnya 10 untuk 10%) atau nilai tetap
     public $products;
     public $selectedProduct = null;
     public $productPrice = null;
     public $productCode = '';
     public $productName = '';
-    public $quantity = 1;
-    public $totalPrice = 0;
+    public $pcs = 1;
+    public $cly = 1;
     public $cart = [];
     public $stockIn;
+    public $file;
+    public $search = '';
+    public $filteredProducts;
 
     public function mount($products, $stockIn)
     {
-        $this->stockIn = $stockIn;
         $this->products = $products;
-        $this->date = $stockIn->date;
-        $this->supplier_name = $stockIn->supplier_name;
-        $this->tax = $stockIn->tax;
-        // fill cart from existing stockIn items
+        $this->stockIn = $stockIn;
         $stockIn->items->each(function ($item) {
             $this->cart[] = [
                 'product_id' => $item->product_id,
                 'code'       => $item->product->code ?? '',
                 'name'       => $item->product->name ?? '',
-                'price'      => $item->product->price ?? 0,
-                'quantity'   => $item->quantity,
-                'total_price' => $item->total_price,
+                'pcs'   => $item->stock_pcs,
+                'cly' => $item->stock_cly,
             ];
         });
+        $this->date = $stockIn->date;
+        $this->supplier_name = $stockIn->supplier_name;
+    }
+
+    public function updated($propertyName)
+    {
+        if ($propertyName === 'search') {
+            if (!empty($this->search)) {
+                $this->filteredProducts = Product::where('name', 'like', '%' . $this->search . '%')
+                    ->orWhere('code', 'like', '%' . $this->search . '%')
+                    ->limit(10)
+                    ->get();
+            } else {
+                $this->filteredProducts = [];
+            }
+        }
+    }
+
+    public function selectProduct($id)
+    {
+        $this->selectedProduct = $id;
+        $product = Product::find($id);
+        $this->search = $product->name;
+        $this->filteredProducts = [];
+        $this->onProductChange();
+    }
+
+    public function importExcel()
+    {
+        $this->validate([
+            'file' => 'required|file|mimes:xlsx,xls',
+        ]);
+
+        try {
+            $data = Excel::toArray([], $this->file)[0]; // Ambil sheet pertama
+
+            // Struktur data Excel yang diharapkan:
+            // kode_produk | nama_produk | pcs | cly
+
+            foreach ($data as $index => $row) {
+                if ($index === 0) continue; // skip header
+
+                $code = trim($row[0] ?? '');
+                $name = trim($row[1] ?? '');
+                $pcs = (int)($row[2] ?? 0);
+                $cly = (int)($row[3] ?? 0);
+
+                $product = Product::where('code', $code)->orWhere('name', $name)->first();
+                if ($product) {
+                    $this->cart[] = [
+                        'product_id' => $product->id,
+                        'code'       => $product->code,
+                        'name'       => $product->name,
+                        'pcs'        => $pcs,
+                        'cly'        => $cly,
+                    ];
+                }
+            }
+            $this->file = '';
+            session()->flash('success', 'Data berhasil diimport ke cart.');
+        } catch (Exception $e) {
+            $this->addError('import_error', 'Gagal mengimpor file: ' . $e->getMessage());
+        }
     }
 
     public function onProductChange()
@@ -49,37 +115,23 @@ class UpdateBoxStockIn extends Component
         $this->productCode = $selected ? $selected['code'] : '';
         $this->productName = $selected ? $selected['name'] : '';
         $this->productPrice = $selected ? $selected['price'] : null;
-        $this->totalPrice = $this->quantity * ($this->productPrice ?? 0);
     }
 
-    public function changeQuantity()
-    {
-        if ($this->quantity < 1) {
-            $this->quantity = 1;
-        }
-        if ($this->productPrice !== null) {
-            $this->totalPrice = $this->quantity * $this->productPrice;
-        } else {
-            $this->totalPrice = 0;
-        }
-    }
 
     public function save()
     {
         $this->validate([
             'selectedProduct' => 'required|exists:products,id',
-            'quantity' => 'required|integer|min:1',
-            'productPrice' => 'required|numeric|min:0',
+            'pcs' => 'required|integer|min:1',
+            'cly' => 'required|numeric|min:0',
         ]);
-
 
         $this->cart[] = [
             'product_id' => $this->selectedProduct,
             'code'       => $this->productCode,
             'name'       => $this->productName,
-            'price'      => $this->productPrice,
-            'quantity'   => $this->quantity,
-            'total_price' => $this->totalPrice,
+            'pcs'   => $this->pcs,
+            'cly' => $this->cly,
         ];
 
         // Reset form
@@ -87,8 +139,8 @@ class UpdateBoxStockIn extends Component
         $this->productCode = '';
         $this->productName = '';
         $this->productPrice = null;
-        $this->quantity = 1;
-        $this->totalPrice = 0;
+        $this->pcs = 1;
+        $this->cly = 0;
     }
 
     public function removeFromCart($index)
@@ -97,57 +149,53 @@ class UpdateBoxStockIn extends Component
         $this->cart = array_values($this->cart);
     }
 
-    public function incrementItem($index)
+    public function incrementPcs($index)
     {
         if (isset($this->cart[$index])) {
-            $this->cart[$index]['quantity']++;
-            $this->cart[$index]['total_price'] = $this->cart[$index]['quantity'] * $this->cart[$index]['price'];
+            $this->cart[$index]['pcs']++;
         }
     }
 
-    public function decrementItem($index)
+    public function decrementPcs($index)
     {
-        if (isset($this->cart[$index]) && $this->cart[$index]['quantity'] > 1) {
-            $this->cart[$index]['quantity']--;
-            $this->cart[$index]['total_price'] = $this->cart[$index]['quantity'] * $this->cart[$index]['price'];
+        if (isset($this->cart[$index]) && $this->cart[$index]['pcs'] > 1) {
+            $this->cart[$index]['pcs']--;
+        }
+    }
+    public function incrementCly($index)
+    {
+        if (isset($this->cart[$index])) {
+            $this->cart[$index]['cly']++;
+        }
+    }
+
+    public function decrementCly($index)
+    {
+        if (isset($this->cart[$index]) && $this->cart[$index]['pcs'] > 1) {
+            $this->cart[$index]['cly']--;
         }
     }
 
     // Computed / helper methods
 
-    public function getTotalItemsProperty()
+    public function getTotalPcsProperty()
     {
-        // jumlahkan quantity semua item
-        return array_sum(array_map(fn($item) => $item['quantity'], $this->cart));
+        // jumlahkan pcs semua item
+        return array_sum(array_map(fn($item) => $item['pcs'], $this->cart));
     }
 
-    public function getSubTotalProperty()
+    public function getTotalClyProperty()
     {
-        // jumlahkan total_price semua item
-        return array_sum(array_map(fn($item) => $item['total_price'], $this->cart));
-    }
-
-    public function getTaxAmountProperty()
-    {
-        // ambil pajak berdasarkan persentase atau nilai tetap
-        // asumsikan $this->tax adalah persentase misalnya 10 → 10%
-        $subtotal = $this->getSubTotalProperty();
-        return ($this->tax / 100) * $subtotal;
-    }
-
-    public function getTotalBayarProperty()
-    {
-        return $this->getSubTotalProperty() + $this->getTaxAmountProperty();
+        // jumlahkan cly semua item
+        return array_sum(array_map(fn($item) => $item['cly'], $this->cart));
     }
 
     // submit form
     public function submitStock()
     {
-        // Validasi input transaksi
         $this->validate([
-            'date'             => 'required|date',
-            'supplier_name'    => 'required|string|max:255',
-            'tax'              => 'required|numeric|min:0',
+            'date'          => 'required|date',
+            'supplier_name' => 'required|string|max:255',
         ]);
 
         if (count($this->cart) === 0) {
@@ -158,80 +206,67 @@ class UpdateBoxStockIn extends Component
         DB::beginTransaction();
 
         try {
-            // Update data transaksi utama
-            // Pastikan $this->stockIn adalah instance model yang valid (StockIn)
-            $this->stockIn->update([
-                'date'           => $this->date,
-                'supplier_name'  => $this->supplier_name,
-                'total_items'    => $this->getTotalItemsProperty(),
-                'tax'            => $this->tax,
-                'user_id'        => auth()->id(),
-                'total_price'    => $this->getSubTotalProperty(),
-                'final_price'    => $this->getTotalBayarProperty(),
-            ]);
+            // Ambil data stockIn yang mau diupdate
+            $stockIn = $this->stockIn;
 
-
-            // Ambil semua item lama
-            $existingItems = $this->stockIn->items()->get();
-
-            // (Opsional) Hapus item lama jika ingin replace
-            $this->stockIn->items()->delete();
-
-            // Simpan tiap item transaksi baru
-            foreach ($this->cart as $item) {
-                $this->stockIn->items()->create([
-                    'product_id'   => $item['product_id'],
-                    'quantity'     => $item['quantity'],
-                    'total_price'  => $item['total_price'],
-                ]);
-
-                // Cari item lama untuk produk yang sama
-                $oldItem = $existingItems->firstWhere('product_id', $item['product_id']);
-
-                $oldQty = $oldItem ? $oldItem->quantity : 0;
-                $diff = $item['quantity'] - $oldQty;
-
-
-                // Update stok produk
-                $product = Product::find($item['product_id']);
+            // 🔹 Kembalikan stok produk lama dulu (rollback stok lama)
+            foreach ($stockIn->items as $oldItem) {
+                $product = Product::find($oldItem->product_id);
                 if ($product) {
-                    $product->stock_pcs += $diff;
-                    $product->stock_cly += $diff;
+                    $product->stock_pcs -= $oldItem->stock_pcs;
+                    $product->stock_cly -= $oldItem->stock_cly;
                     $product->save();
                 }
             }
 
-            // Untuk produk yang di item lama tapi sekarang sudah dihapus dalam cart baru, 
-            // kita juga harus mengurangi stok:
-            foreach ($existingItems as $oldItem) {
-                $found = collect($this->cart)->firstWhere('product_id', $oldItem->product_id);
-                if (!$found) {
-                    // Artinya item lama sekarang dihapus => kurangi stok sebanyak old quantity
-                    $product = Product::find($oldItem->product_id);
-                    if ($product) {
-                        $product->stock_pcs -= $oldItem->quantity;
-                        $product->stock_cly -= $oldItem->quantity;
-                        $product->save();
-                    }
+            // 🔹 Hapus semua item lama
+            $stockIn->items()->delete();
+            // kurangi stock produk lama
+
+
+            // 🔹 Update data utama stock_in
+            $stockIn->update([
+                'date'          => $this->date,
+                'supplier_name' => $this->supplier_name,
+                'total_pcs'     => $this->getTotalPcsProperty(),
+                'total_cly'     => $this->getTotalClyProperty(),
+                'user_id'       => auth()->id(),
+            ]);
+
+            // 🔹 Tambahkan item baru dan update stok produk
+            foreach ($this->cart as $item) {
+                $stockIn->items()->create([
+                    'product_id' => $item['product_id'],
+                    'stock_pcs'  => $item['pcs'],
+                    'stock_cly'  => $item['cly'],
+                ]);
+
+                $product = Product::find($item['product_id']);
+                if ($product) {
+                    $product->stock_pcs += $item['pcs'];
+                    $product->stock_cly += $item['cly'];
+                    $product->save();
                 }
             }
 
             DB::commit();
 
-            // Reset semua
+            // 🔹 Reset form
             $this->cart = [];
             $this->date = null;
             $this->supplier_name = '';
-            $this->tax = 0;
 
             session()->flash('success', 'Transaksi berhasil diperbarui.');
 
             return redirect()->route('stock_ins.index')->with('success', 'Transaksi berhasil diperbarui.');
         } catch (\Exception $e) {
             DB::rollBack();
-            $this->addError('submit_error', 'Gagal menyimpan transaksi: ' . $e->getMessage());
+            $this->addError('submit_error', 'Gagal memperbarui transaksi: ' . $e->getMessage());
         }
     }
+
+
+
 
 
     public function render()

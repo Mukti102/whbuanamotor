@@ -7,6 +7,7 @@ use App\Models\StockOut;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class StockOutController extends Controller
 {
@@ -44,7 +45,6 @@ class StockOutController extends Controller
         try {
             $validated['user_id'] = auth()->id();
             StockOut::create($validated);
-            $this->updateStockProduct($validated['product_id'], $validated['quantity']);
             return redirect()->route('stock_outs.index')->with('success', 'Data barang keluar berhasil ditambahkan');
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Terjadi kesalahan saat menyimpan data: ' . $e->getMessage()])->withInput();
@@ -84,7 +84,7 @@ class StockOutController extends Controller
     public function edit(StockOut $stockOut)
     {
         $products = Product::all();
-        $stockOut->load('product','items','user');
+        $stockOut->load('product', 'items', 'user');
         return view('pages.barangKeluar.edit', compact('stockOut', 'products'));
     }
 
@@ -105,7 +105,6 @@ class StockOutController extends Controller
             $oldQuantity = $stockOut->quantity;
             $stockOut->update($validated);
             // Update stock product
-            $this->updateStockProduct($validated['product_id'], $validated['quantity'] - $oldQuantity);
             return redirect()->route('stock_outs.index')->with('success', 'Data barang keluar berhasil diperbarui');
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Terjadi kesalahan saat memperbarui data: ' . $e->getMessage()])->withInput();
@@ -118,20 +117,42 @@ class StockOutController extends Controller
     public function destroy(StockOut $stockOut)
     {
         try {
-            $quantity = $stockOut->quantity;
-            $productId = $stockOut->product_id;
+            DB::beginTransaction();
+            $stockOut->load('items');
+            foreach ($stockOut->items as $item) {
+                $this->updateStockProduct($item->product_id, $item->stock_pcs, $item->stock_cly);
+            }
             $stockOut->delete();
-            $this->updateStockProduct($productId, -$quantity);
-            return redirect()->route('stock_outs.index')->with('success', 'Data barang keluar berhasil dihapus');
+            DB::commit();
+            return redirect()
+                ->route('stock_outs.index')
+                ->with('success', 'Data barang keluar berhasil dihapus dan stok dikembalikan.');
         } catch (\Exception $e) {
+            DB::rollBack();
             return back()->withErrors(['error' => 'Terjadi kesalahan saat menghapus data: ' . $e->getMessage()]);
         }
     }
-    protected function updateStockProduct($productId, $quantity)
+
+
+    public function printPdf()
+    {
+        $stockOuts = \App\Models\StockOut::with('user')->get();
+
+        $pdf = Pdf::loadView('pages.barangKeluar.print', compact('stockOuts'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->stream('data-barang-masuk.pdf');
+        // Jika ingin langsung download:
+        // return $pdf->download('data-barang-masuk.pdf');
+    }
+
+
+    protected function updateStockProduct($productId, $pcs, $cly)
     {
         $product = Product::find($productId);
         if ($product) {
-            $product->stock -= $quantity;
+            $product->stock_pcs += $pcs;
+            $product->stock_cly += $cly;
             $product->save();
         }
     }

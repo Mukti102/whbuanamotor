@@ -32,10 +32,18 @@
                         <div class="mb-3 col-6 ">
                             <label for="code" class="form-label">Kode</label>
                             <input type="text" class="form-control" id="code" name="code" required>
+                            {{-- error --}}
+                            @error('code')
+                                <span class="text-danger">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div class="mb-3 col-6">
                             <label for="name" class="form-label">Merk</label>
                             <input type="text" class="form-control" id="name" name="name" required>
+                            {{-- error --}}
+                            @error('name')
+                                <span class="text-danger">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div class="mb-3 col-6">
                             <label for="category_id" class="form-label">Category</label>
@@ -46,18 +54,26 @@
                                     <option value="{{ $category->id }}">{{ $category->name }}</option>
                                 @endforeach
                             </select>
+                            {{-- error --}}
+                            @error('category_id')
+                                <span class="text-danger">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div class="mb-3 col-6">
                             <label for="stock_pcs" class="form-label">Stok PCS</label>
                             <input type="number" class="form-control" id="stock_pcs" name="stock_pcs" required>
+                            {{-- error --}}
+                            @error('stock_pcs')
+                                <span class="text-danger">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div class="mb-3 col-6">
                             <label for="stock_cly" class="form-label">Stok Cly</label>
                             <input type="number" class="form-control" id="stock_cly" name="stock_cly" required>
-                        </div>
-                        <div class="mb-3 col-6">
-                            <label for="price" class="form-label">Harga Satuan</label>
-                            <input type="number" class="form-control" id="price" name="price" >
+                            {{-- error --}}
+                            @error('stock_cly')
+                                <span class="text-danger">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div class="mb-3 col-6">
                             <label for="supplier_id" class="form-label">Supplier</label>
@@ -68,6 +84,10 @@
                                     <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
                                 @endforeach
                             </select>
+                            {{-- error --}}
+                            @error('supplier_id')
+                                <span class="text-danger">{{ $message }}</span>
+                            @enderror
                         </div>
                     </div>
                 </div>

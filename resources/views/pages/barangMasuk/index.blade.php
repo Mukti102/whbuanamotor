@@ -25,14 +25,16 @@
                 <div class="card-header d-flex justify-content-between">
                     <h5 class="card-title">Data Barang Masuk</h5>
                     <div class="d-flex gap-2">
-                        <a href="{{ route('stock_ins.create') }}" class="btn btn-sm btn-primary">
-                            + Tambah
+                        <a href="{{ route('stock_ins.print.pdf') }}" target="_blank" class="btn btn-sm btn-danger">
+                            <i class="fa-solid fa-file-pdf me-1"></i> Print PDF
                         </a>
-                        {{-- <a href="{{ route('stock_ins.print') }}" class="btn btn-sm btn-warning">
-                            <i class="fa fa-print"></i>
-                        </a> --}}
+
+                        <a href="{{ route('stock_ins.create') }}" class="btn btn-sm btn-primary">
+                            <i class="fa-solid fa-plus me-1"></i> Tambah
+                        </a>
                     </div>
                 </div>
+
 
                 <div class="card-body">
                     <table class="table table-striped" id="table1">
@@ -40,8 +42,8 @@
                             <tr>
                                 <th>Tanggal</th>
                                 <th>Nama Supplier</th>
-                                <th>Jumlah</th>
-                                <th>Total Harga</th>
+                                <th>Jumlah Pcs</th>
+                                <th>Jumlah Cly</th>
                                 <th>Nama Staff/Admin</th>
                                 <th>Aksi</th>
                             </tr>
@@ -52,19 +54,10 @@
                                     <td>{{ $stockIn->date ? \Carbon\Carbon::parse($stockIn->date)->translatedFormat('d F Y') : '-' }}
                                     </td>
                                     <td>{{ $stockIn->supplier_name ?? '-' }}</td>
-                                    <td>{{ $stockIn->total_items ?? '-' }}</td>
-                                    <td>{{ $stockIn->total_items ?? '-' }}</td>
+                                    <td>{{ $stockIn->total_pcs ?? '-' }}</td>
+                                    <td>{{ $stockIn->total_cly ?? '-' }}</td>
                                     <td>{{ $stockIn->user->name ?? '-' }}</td>
                                     <td class="d-flex">
-                                        {{-- <button type="button" class="btn me-2 btn-sm btn-info btn-detail"
-                                            data-bs-toggle="modal" data-bs-target="#detailModal"
-                                            data-product="{{ $stockIn->items->pluck('product.name')->join(', ') }}"
-                                            data-quantity="{{ $stockIn->items->sum('quantity') }}"
-                                            data-date="{{ $stockIn->date ? \Carbon\Carbon::parse($stockIn->date)->translatedFormat('d F Y') : '-' }}"
-                                            data-user="{{ $stockIn->user->name ?? '-' }}"
-                                            data-note="{{ $stockIn->note ?? '-' }}">
-                                            <i class="fa-solid fa-eye text-white"></i>
-                                        </button> --}}
 
 
                                         <a href="{{ route('stock_ins.edit', $stockIn->id) }}"

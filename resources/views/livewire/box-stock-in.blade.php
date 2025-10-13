@@ -1,6 +1,6 @@
 <div class="row">
     <div class="col-9 mb-4">
-        <div class="card" wire:submit.prevent="save">
+        <div class="card">
             <div class="card-header d-flex justify-content-between">
                 <h5 class="card-title">Tambah Data Stock Product</h5>
             </div>
@@ -9,16 +9,22 @@
                 <div class="row">
                     <div class="col-12 col-lg-12 row">
                         <div class="mb-3 col-4">
-                            <label for="product_id" class="form-label">Pilih Product/Barang</label>
-                            <select wire:model="selectedProduct" wire:change="onProductChange" class="form-select"
-                                id="product_id" name="product_id" required>
-                                <option>Pilih Product</option>
-                                @foreach ($products as $product)
-                                    <option value="{{ $product->id }}">{{ $product->code . ' - ' . $product->name }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <label for="search" class="form-label">Cari Produk</label>
+                            <input type="text" wire:model.live.debounce.500ms="search" class="form-control"
+                                placeholder="Ketik nama produk...">
+                            @if (!empty($search))
+                                <ul class="list-group mt-2">
+                                    @forelse ($filteredProducts as $product)
+                                        <li class="list-group-item" style="cursor: pointer" wire:click="selectProduct('{{ $product->id }}')">
+                                            {{ $product->code }} - {{ $product->name }}
+                                        </li>
+                                    @empty
+                                        <li class="list-group-item">Produk tidak ditemukan.</li>
+                                    @endforelse
+                                </ul>
+                            @endif
                         </div>
+
 
                         <div class="mb-3 col-4">
                             <label for="product_id" class="form-label">Kode Barang</label>
@@ -30,33 +36,72 @@
                             <input type="text" class="form-control" wire:model="productName" id="name_barang"
                                 name="name_barang" readonly>
                         </div>
-                        <div class="mb-3 col-4 ">
-                            <label for="quantity" class="form-label">Jumlah</label>
+
+                        <div class="mb-3 col-6 ">
+                            <label for="cly" class="form-label">Cly</label>
                             <div class="input-group ">
-                                <input type="number" wire:change="changeQuantity" wire:model="quantity"
-                                    class="form-control" id="quantity" name="quantity" required>
+                                <input type="number" wire:model="cly" class="form-control" id="cly"
+                                    name="cly" required>
                             </div>
                         </div>
-                        <div class="mb-3 col-4 ">
-                            <label for="quantity" class="form-label">Harga</label>
+                        <div class="mb-3 col-6 ">
+                            <label for="pcs" class="form-label">Pcs</label>
                             <div class="input-group ">
-                                <input type="number" wire:model="productPrice" readonly class="form-control"
-                                    id="quantity" name="quantity" required>
+                                <input type="number" wire:model="pcs" class="form-control" id="pcs"
+                                    name="pcs" required>
                             </div>
                         </div>
-                        <div class="mb-3 col-4 ">
-                            <label for="quantity" class="form-label">Total Harga</label>
-                            <div class="input-group ">
-                                <input type="number" wire:model="totalPrice" readonly class="form-control"
-                                    id="quantity" name="quantity" required>
-                            </div>
-                        </div>
-                        <div class="mb-3 col-12 d-flex justify-content-end">
+                        <div class="mb-3 col-12  d-flex justify-content-end">
+                            <button type="button" class="btn me-2 btn-md btn-primary" data-bs-toggle="modal"
+                                data-bs-target="#importModal">
+                                Import
+                            </button>
                             <button type="button" wire:click="save" wire:loading.attr="disabled"
-                                wire:loading.class="opacity-50" class="btn btn-md btn-warning">
+                                wire:loading.class="opacity-50" class="btn btn-md  btn-warning">
                                 <span wire:loading.remove wire:target="save">Simpan</span>
                                 <span wire:loading wire:target="save">Loading...</span>
                             </button>
+
+                        </div>
+                        {{-- modal --}}
+                        <div wire:ignore.self class="modal fade" id="importModal" tabindex="-1"
+                            aria-labelledby="importModalLabel" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <div>
+                                            <h5 class="modal-title mb-1" id="importModalLabel">Import dari Excel</h5>
+                                            <p class="text-muted small mb-0">
+                                                Pastikan format sesuai. Unduh template
+                                                <a href="{{ asset('assets/templates/template.xlsx') }}"
+                                                    class="text-primary text-decoration-underline">
+                                                    di sini
+                                                </a>.
+                                            </p>
+                                        </div>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                            aria-label="Close"></button>
+                                    </div>
+
+
+                                    <div class="modal-body">
+
+                                        <form wire:submit.prevent="importExcel">
+                                            <div class="input-group mb-3">
+                                                <input type="file" class="form-control" wire:model="file"
+                                                    accept=".xlsx,.xls">
+                                                <button type="submit" class="btn btn-success">Import</button>
+                                            </div>
+                                            @error('file')
+                                                <div class="text-danger">{{ $message }}</div>
+                                            @enderror
+                                            @error('import_error')
+                                                <div class="text-danger">{{ $message }}</div>
+                                            @enderror
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
 
@@ -66,9 +111,8 @@
                                 <thead>
                                     <tr>
                                         <th>Nama Barang</th>
-                                        <th>Jumlah</th>
-                                        <th>Harga</th>
-                                        <th>Total Harga</th>
+                                        <th>Cly</th>
+                                        <th>Pcs</th>
                                         <th>Aksi</th>
                                     </tr>
                                 </thead>
@@ -76,22 +120,35 @@
                                     @foreach ($cart as $index => $item)
                                         <tr>
                                             <td>{{ $item['code'] . '-' . $item['name'] }}</td>
+
                                             <td>
                                                 <div class="d-flex align-items-center justify-content-center">
-                                                    <button wire:click="decrementItem({{ $index }})"
+                                                    <button wire:click="decrementCly({{ $index }})"
                                                         type="button" class="btn btn-sm btn-danger">
                                                         <i class="fa-solid fa-minus"></i>
                                                     </button>
-                                                    <span class="mx-2">{{ $item['quantity'] }}</span>
-                                                    <button wire:click="incrementItem({{ $index }})"
+                                                    <span class="mx-2">{{ $item['cly'] }}</span>
+                                                    <button wire:click="incrementCly({{ $index }})"
                                                         type="button" class="btn text-sm btn-sm btn-primary">
                                                         <i class="fa-solid fa-plus"></i>
                                                     </button>
 
                                                 </div>
                                             </td>
-                                            <td>{{ number_format($item['price'], 0, ',', '.') }}</td>
-                                            <td>{{ number_format($item['total_price'], 0, ',', '.') }}</td>
+                                            <td>
+                                                <div class="d-flex align-items-center justify-content-center">
+                                                    <button wire:click="decrementPcs({{ $index }})"
+                                                        type="button" class="btn btn-sm btn-danger">
+                                                        <i class="fa-solid fa-minus"></i>
+                                                    </button>
+                                                    <span class="mx-2">{{ $item['pcs'] }}</span>
+                                                    <button wire:click="incrementPcs({{ $index }})"
+                                                        type="button" class="btn text-sm btn-sm btn-primary">
+                                                        <i class="fa-solid fa-plus"></i>
+                                                    </button>
+
+                                                </div>
+                                            </td>
                                             <td>
                                                 <button wire:click="removeFromCart({{ $loop->index }})"
                                                     class="btn btn-sm btn-danger">Hapus</button>
@@ -112,7 +169,8 @@
         <div class="card p-4">
             <div class="mb-3">
                 <label for="date" class="form-label">Tanggal Masuk</label>
-                <input type="date" wire:model="date" class="form-control" id="date" name="date" required>
+                <input type="date" wire:model="date" class="form-control" id="date" name="date"
+                    required>
             </div>
             <div class="mb-3">
                 <label for="supplier_name" class="form-label">Nama Supplier</label>
@@ -125,27 +183,19 @@
             </div> --}}
         </div>
 
+
+
         <div class="card p-3 bg-success text-white mt-4">
             <table>
                 <tr>
-                    <td>Total Item</td>
+                    <td>Total Pcs</td>
                     <td>:</td>
-                    <td>{{ $this->totalItems }}</td>
+                    <td>{{ $this->totalPcs }}</td>
                 </tr>
                 <tr>
-                    <td>Subtotal</td>
+                    <td>Total Cly</td>
                     <td>:</td>
-                    <td>Rp. {{ number_format($this->subTotal, 0, ',', '.') }}</td>
-                </tr>
-                {{-- <tr>
-                    <td>Pajak</td>
-                    <td>:</td>
-                    <td>{{$tax}}</td>
-                </tr> --}}
-                <tr>
-                    <td>Total</td>
-                    <td>:</td>
-                    <td>Rp. {{ number_format($this->totalBayar, 0, ',', '.') }}</td>
+                    <td>{{ $this->total_cly }}</td>
                 </tr>
             </table>
         </div>

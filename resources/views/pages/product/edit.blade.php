@@ -40,6 +40,10 @@
                             <label for="name" class="form-label">Merk</label>
                             <input type="text" class="form-control" id="name" name="name" 
                                 value="{{ old('name', $product->name) }}" required>
+                                {{-- error --}}
+                                @error('name')
+                                    <span class="text-danger">{{ $message }}</span>
+                                @enderror
                         </div>
                         <div class="mb-3 col-6">
                             <label for="category_id" class="form-label">Category</label>
@@ -52,22 +56,29 @@
                                     </option>
                                 @endforeach
                             </select>
+                            {{-- error --}}
+                            @error('category_id')
+                                <span class="text-danger">{{ $message }}</span>
+                            @enderror
                         </div>
                         
                         <div class="mb-3 col-6">
                             <label for="stock_pcs" class="form-label">Stok Pcs</label>
                             <input type="number" class="form-control" id="stock_pcs" name="stock_pcs" 
                                 value="{{ old('stock_pcs', $product->stock) }}" required>
+                                {{-- error --}}
+                                @error('stock_pcs')
+                                    <span class="text-danger">{{ $message }}</span>
+                                @enderror
                         </div>
                         <div class="mb-3 col-6">
                             <label for="stock_cly" class="form-label">Stok Cly</label>
                             <input type="number" class="form-control" id="stock_cly" name="stock_cly" 
                                 value="{{ old('stock_cly', $product->stock) }}" required>
-                        </div>
-                        <div class="mb-3 col-6">
-                            <label for="price" class="form-label">Harga Satuan</label>
-                            <input type="number" class="form-control" id="price" name="price" 
-                                value="{{ old('price', $product->price) }}" required>
+                                {{-- error --}}
+                                @error('stock_cly')
+                                    <span class="text-danger">{{ $message }}</span>
+                                @enderror
                         </div>
                         <div class="mb-3 col-6">
                             <label for="supplier_id" class="form-label">Supplier</label>
@@ -80,6 +91,10 @@
                                     </option>
                                 @endforeach
                             </select>
+                            {{-- error --}}
+                            @error('supplier_id')
+                                <span class="text-danger">{{ $message }}</span>
+                            @enderror
                         </div>
                     </div>
                 </div>
