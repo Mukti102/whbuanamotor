@@ -2,8 +2,10 @@
 
 namespace App\Livewire;
 
+use App\Helpers\ActivityLogger;
 use App\Models\Product;
 use App\Models\StockOut;
+use App\Models\Supplier;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -17,7 +19,7 @@ class BoxCreateStockOut extends Component
 
 
     public $date;
-    public $costumer_name;
+    public $supplier_id;
     public $products;
     public $selectedProduct = null;
     public $productPrice = null;
@@ -29,10 +31,13 @@ class BoxCreateStockOut extends Component
     public $file;
     public $search;
     public $filteredProducts;
+    public $suppliers= [];
+    public $note="";
 
     public function mount($products)
     {
         $this->products = $products;
+        $this->suppliers = Supplier::all();
     }
 
     public function importExcel()
@@ -184,7 +189,8 @@ class BoxCreateStockOut extends Component
         // Validasi input transaksi
         $this->validate([
             'date'             => 'required|date',
-            'costumer_name'    => 'required|string|max:255',
+            'supplier_id'    => 'required|string|max:255',
+            'note' => 'nullable'
         ]);
 
         if (count($this->cart) === 0) {
@@ -198,7 +204,8 @@ class BoxCreateStockOut extends Component
             // Buat data transaksi utama
             $stockOut = StockOut::create([
                 'date'          => $this->date,
-                'costumer_name' => $this->costumer_name,
+                'note' => $this->note,
+                'supplier_id' => $this->supplier_id,
                 'total_pcs'    => $this->getTotalPcsProperty(),
                 'user_id'      => auth()->id(),
                 'total_cly'   => $this->getTotalClyProperty(),
@@ -221,12 +228,14 @@ class BoxCreateStockOut extends Component
                 }
             }
 
+            ActivityLogger::log('Create', 'Create Barang Keluar Dengan Id ' . $stockOut->id);
+
             DB::commit();
 
             // Reset semua
             $this->cart = [];
             $this->date = null;
-            $this->costumer_name = '';
+            $this->supplier_id = '';
 
             session()->flash('success', 'Transaksi berhasil disimpan.');
 

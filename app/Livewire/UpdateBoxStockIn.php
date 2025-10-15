@@ -2,8 +2,10 @@
 
 namespace App\Livewire;
 
+use App\Helpers\ActivityLogger;
 use App\Models\Product;
 use App\Models\StockIn;
+use App\Models\Supplier;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -17,7 +19,7 @@ class UpdateBoxStockIn extends Component
 
 
     public $date;
-    public $supplier_name;
+    public $supplier_id;
     public $products;
     public $selectedProduct = null;
     public $productPrice = null;
@@ -30,6 +32,8 @@ class UpdateBoxStockIn extends Component
     public $file;
     public $search = '';
     public $filteredProducts;
+    public $suppliers = [];
+    public $note = '';
 
     public function mount($products, $stockIn)
     {
@@ -44,8 +48,10 @@ class UpdateBoxStockIn extends Component
                 'cly' => $item->stock_cly,
             ];
         });
+        $this->suppliers = Supplier::all();
         $this->date = $stockIn->date;
-        $this->supplier_name = $stockIn->supplier_name;
+        $this->supplier_id = $stockIn->supplier_id;
+        $this->note = $stockIn->note;
     }
 
     public function updated($propertyName)
@@ -195,7 +201,8 @@ class UpdateBoxStockIn extends Component
     {
         $this->validate([
             'date'          => 'required|date',
-            'supplier_name' => 'required|string|max:255',
+            'supplier_id' => 'required|exists:suppliers,id',
+            'note' => 'nullable',
         ]);
 
         if (count($this->cart) === 0) {
@@ -227,7 +234,8 @@ class UpdateBoxStockIn extends Component
             // 🔹 Update data utama stock_in
             $stockIn->update([
                 'date'          => $this->date,
-                'supplier_name' => $this->supplier_name,
+                'supplier_id' => $this->supplier_id,
+                'note'     => $this->note,
                 'total_pcs'     => $this->getTotalPcsProperty(),
                 'total_cly'     => $this->getTotalClyProperty(),
                 'user_id'       => auth()->id(),
@@ -249,12 +257,15 @@ class UpdateBoxStockIn extends Component
                 }
             }
 
+            ActivityLogger::log('Update', 'Update Barang Masuk Dengan Id ' . $stockIn->id);
+
+
             DB::commit();
 
             // 🔹 Reset form
             $this->cart = [];
             $this->date = null;
-            $this->supplier_name = '';
+            $this->supplier_id = '';
 
             session()->flash('success', 'Transaksi berhasil diperbarui.');
 

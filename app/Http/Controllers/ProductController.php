@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ActivityLogger;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Supplier;
@@ -46,7 +47,8 @@ class ProductController extends Controller
             'supplier_id' => ['required', 'exists:suppliers,id'],
         ]);
         try {
-            Product::create($validated);
+            $product = Product::create($validated);
+            ActivityLogger::log('Create', 'Create Pproduct/Barang Dengan Id ' . $product->id);
             return redirect()->route('products.index')->with('success', 'Berhasil Menambahkan Product');
         } catch (\Throwable $th) {
             Log::info('Error Create Product: ' . $th->getMessage());
@@ -89,6 +91,8 @@ class ProductController extends Controller
                     ]
                 );
             }
+
+            ActivityLogger::log('Import', 'Import Products' );
 
             return redirect()->back()->with('success', 'Data produk berhasil diimport.');
         } catch (Exception $e) {
@@ -144,6 +148,7 @@ class ProductController extends Controller
         ]);
         try {
             $product->update($validated);
+            ActivityLogger::log('Update', 'Updated Product Dengan Id ' . $product->id);
             return redirect()->route('products.index')->with('success', 'Berhasil Mengubah Product');
         } catch (\Throwable $th) {
             return redirect()->back()->with('error', 'Gagal Mengubah Product');
@@ -157,6 +162,7 @@ class ProductController extends Controller
     {
         try {
             $product->delete();
+            ActivityLogger::log('Delete', 'Delete Product Dengan Id ' . $product->id);
             return redirect()->back()->with('success', 'Berhasil Menghapus Product');
         } catch (\Throwable $th) {
             return redirect()->back()->with('error', 'Gagal Menghapus Product');

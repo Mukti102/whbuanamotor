@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ActivityLogger;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 
@@ -39,10 +40,12 @@ class SettingController extends Controller
 
             // Simpan ke database
             foreach ($data as $key => $value) {
-                Setting::updateOrCreate(
+                $setting = Setting::updateOrCreate(
                     ['key' => $key],
                     ['value' => $value]
                 );
+
+                ActivityLogger::log('Update', 'Updated Setting  Dengan Id ' . $setting->id);
             }
 
             return redirect()->route('settings.index')->with('success', 'Setting updated successfully.');

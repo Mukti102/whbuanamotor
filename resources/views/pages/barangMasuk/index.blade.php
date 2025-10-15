@@ -25,9 +25,6 @@
                 <div class="card-header d-flex justify-content-between">
                     <h5 class="card-title">Data Barang Masuk</h5>
                     <div class="d-flex gap-2">
-                        <a href="{{ route('stock_ins.print.pdf') }}" target="_blank" class="btn btn-sm btn-danger">
-                            <i class="fa-solid fa-file-pdf me-1"></i> Print PDF
-                        </a>
 
                         <a href="{{ route('stock_ins.create') }}" class="btn btn-sm btn-primary">
                             <i class="fa-solid fa-plus me-1"></i> Tambah
@@ -41,9 +38,10 @@
                         <thead>
                             <tr>
                                 <th>Tanggal</th>
-                                <th>Nama Supplier</th>
+                                <th>Nama Merk</th>
                                 <th>Jumlah Pcs</th>
                                 <th>Jumlah Cly</th>
+                                <th>Note</th>
                                 <th>Nama Staff/Admin</th>
                                 <th>Aksi</th>
                             </tr>
@@ -53,13 +51,17 @@
                                 <tr>
                                     <td>{{ $stockIn->date ? \Carbon\Carbon::parse($stockIn->date)->translatedFormat('d F Y') : '-' }}
                                     </td>
-                                    <td>{{ $stockIn->supplier_name ?? '-' }}</td>
+                                    <td>{{ $stockIn->merk->name ?? '-' }}</td>
                                     <td>{{ $stockIn->total_pcs ?? '-' }}</td>
                                     <td>{{ $stockIn->total_cly ?? '-' }}</td>
+                                    <td>{{ $stockIn->note ?? '-' }}</td>
                                     <td>{{ $stockIn->user->name ?? '-' }}</td>
                                     <td class="d-flex">
 
-
+                                        <a href="{{ route('stock_ins.print.pdf', $stockIn->id) }}"
+                                            class="btn me-2 btn-sm btn-primary">
+                                            <i class="fa-solid fa-file-pdf me-1"></i>
+                                        </a>
                                         <a href="{{ route('stock_ins.edit', $stockIn->id) }}"
                                             class="btn me-2 btn-sm btn-warning">
                                             <i class="fa-solid fa-pen-to-square"></i>

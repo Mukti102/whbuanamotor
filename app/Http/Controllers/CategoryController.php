@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ActivityLogger;
 use App\Models\Category;
 use Illuminate\Http\Request;
 
@@ -34,7 +35,8 @@ class CategoryController extends Controller
             'keterangan' => ['nullable', 'string', 'min:5'],
         ]);
         try {
-            Category::create($validated);
+            $category = Category::create($validated);
+            ActivityLogger::log('Create', 'Create Category Dengan Id ' . $category->id);
             return redirect()->back()->with('success', 'Berhasil Menambahkan');
         } catch (\Throwable $th) {
             return redirect()->back()->with('error', 'Gagal Menambahkan Kategori');
@@ -68,6 +70,7 @@ class CategoryController extends Controller
         ]);
         try {
             $category->update($validated);
+            ActivityLogger::log('Update', 'Updated category Dengan Id ' . $category->id);
             return redirect()->back()->with('success', 'Berhasil Mengubah');
         } catch (\Throwable $th) {
             return redirect()->back()->with('error', 'Gagal Mengubah Kategori');
@@ -81,6 +84,7 @@ class CategoryController extends Controller
     {
         try {
             $category->delete();
+            ActivityLogger::log('Delete', 'Delete Category Dengan Id ' . $category->id);
             return redirect()->back()->with('success','Berhasil Menghapus');
         } catch (\Throwable $th) {
             return redirect()->back()->with('error','Gagal Menghapus Kategori');

@@ -14,6 +14,10 @@ class StockIn extends Model
     {
         return $this->hasMany(StockInItem::class);
     }
+
+    public function merk(){
+        return $this->belongsTo(Supplier::class,'supplier_id');
+    }
     
     public function product()
     {

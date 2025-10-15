@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ActivityLogger;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 
@@ -35,7 +36,8 @@ class SupplierController extends Controller
             'address' => ['nullable', 'string', 'min:5'],
         ]);
         try {
-            Supplier::create($validated);
+            $supplier = Supplier::create($validated);
+            ActivityLogger::log('Create', 'Create Merk Dengan Id ' . $supplier->id);
             return redirect()->back()->with('success', 'Berhasil Menambahkan');
         } catch (\Throwable $th) {
             return redirect()->back()->with('error', 'Gagal Menambahkan Supplier');
@@ -70,6 +72,7 @@ class SupplierController extends Controller
         ]);
         try {
             $supplier->update($validated);
+            ActivityLogger::log('Update', 'Updated Merk Dengan Id ' . $supplier->id);
             return redirect()->back()->with('success', 'Berhasil Mengubah');
         } catch (\Throwable $th) {
             return redirect()->back()->with('error', 'Gagal Mengubah Supplier');
@@ -83,6 +86,7 @@ class SupplierController extends Controller
     {
         try {
             $supplier->delete();
+            ActivityLogger::log('Delete', 'Destroyed Merk Dengan Id ' . $supplier->id);
             return redirect()->back()->with('success','Berhasil Menghapus');
         } catch (\Throwable $th) {
             return redirect()->back()->with('error','Gagal Menghapus Supplier');

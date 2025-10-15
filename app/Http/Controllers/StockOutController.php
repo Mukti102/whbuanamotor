@@ -16,7 +16,7 @@ class StockOutController extends Controller
      */
     public function index()
     {
-        $stockOuts = StockOut::with('product', 'user')->get();
+        $stockOuts = StockOut::with('product', 'user', 'merk')->get();
         return view('pages.barangKeluar.index', compact('stockOuts'));
     }
 
@@ -134,16 +134,14 @@ class StockOutController extends Controller
     }
 
 
-    public function printPdf()
+    public function printPdf($id)
     {
-        $stockOuts = \App\Models\StockOut::with('user')->get();
+        $stockIn = StockOut::with('items', 'merk', 'product', 'user')->find($id);
 
-        $pdf = Pdf::loadView('pages.barangKeluar.print', compact('stockOuts'))
-            ->setPaper('a4', 'portrait');
+        $pdf = Pdf::loadView('pages.barangKeluar.print', compact('stockIn'))
+            ->setPaper('a4', 'potrate');
 
         return $pdf->stream('data-barang-masuk.pdf');
-        // Jika ingin langsung download:
-        // return $pdf->download('data-barang-masuk.pdf');
     }
 
 

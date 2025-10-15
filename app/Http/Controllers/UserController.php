@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ActivityLogger;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 
@@ -39,7 +41,9 @@ class UserController extends Controller
         ]);
         try {
             $validated['password'] = Hash::make($validated['password']);
-            User::create($validated);
+            $user = User::create($validated);
+            ActivityLogger::log('Create', 'Create User Dengan Id ' . $user->id);
+
             return redirect()->back()->with('success', 'Berhasil Menambahkan');
         } catch (\Throwable $th) {
             Log::error('error user add', ['message' => $th->getMessage()]);
@@ -75,6 +79,7 @@ class UserController extends Controller
         try {
             $validated['password'] = Hash::make($validated['password']);
             $user->update($validated);
+            ActivityLogger::log('Update', 'Update User Dengan Id ' . $user->id);
             return redirect()->back()->with('success', 'Berhasil Memperbarui Pengguna');
         } catch (\Throwable $th) {
             Log::error('error user add', ['message' => $th->getMessage()]);
@@ -89,9 +94,13 @@ class UserController extends Controller
     {
         $user = User::find($id);
         try {
+            DB::beginTransaction();
+            ActivityLogger::log('Delete', 'Delete User Dengan Id ' . $user->id);
             $user->delete();
+            DB::commit();
             return redirect()->back()->with('success', 'Berhasil Menghapus');
         } catch (\Throwable $th) {
+            DB::rollBack();
             Log::error('error user delete', ['message' => $th->getMessage()]);
             return redirect()->back()->with('error', 'Gagal Menghapus Pengguna');
         }

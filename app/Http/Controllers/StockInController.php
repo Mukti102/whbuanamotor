@@ -96,16 +96,14 @@ class StockInController extends Controller
         }
     }
 
-    public function printPdf()
-    {
-        $stockIns = \App\Models\StockIn::with('user')->get();
+    public function printPdf($id)
+    {   
+        $stockIn = StockIn::with('items','merk','product','user')->find($id); 
 
-        $pdf = Pdf::loadView('pages.barangMasuk.print', compact('stockIns'))
-            ->setPaper('a4', 'portrait');
+        $pdf = Pdf::loadView('pages.barangMasuk.print', compact('stockIn'))
+            ->setPaper('a4', 'potrate');
 
         return $pdf->stream('data-barang-masuk.pdf');
-        // Jika ingin langsung download:
-        // return $pdf->download('data-barang-masuk.pdf');
     }
 
     protected function updateStockProduct($productId, $pcs, $cly)

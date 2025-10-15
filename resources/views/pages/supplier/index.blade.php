@@ -1,18 +1,18 @@
 <x-app-layout>
     <x-slot:title>
-        Data Supplier
+        Data Merk
     </x-slot>
     <div class="page-heading">
         <div class="page-title">
             <div class="row">
                 <div class="col-12 col-md-6 order-md-1 order-last">
-                    <h3>Supplier</h3>
-                    <p class="text-subtitle text-muted">Data Supplier</p>
+                    <h3>Merk</h3>
+                    <p class="text-subtitle text-muted">Data Merk</p>
                 </div>
                 <div class="col-12 col-md-6 order-md-2 order-first">
                     <nav aria-label="breadcrumb" class="breadcrumb-header float-start float-lg-end">
                         <ol class="breadcrumb">
-                            <li class="breadcrumb-item active" aria-current="page">Supplier</li>
+                            <li class="breadcrumb-item active" aria-current="page">Merk</li>
                         </ol>
                     </nav>
                 </div>
@@ -22,7 +22,7 @@
         <section class="section">
             <div class="card">
                 <div class="card-header d-flex justify-content-between">
-                    <h5 class="card-title">Data Supplier</h5>
+                    <h5 class="card-title">Data Merk</h5>
                     <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalAddSupplier">
                         + Tambah
                     </button>
@@ -76,7 +76,7 @@
                                         <div class="modal-content rounded-3 shadow">
                                             <div class="modal-header bg-primary">
                                                 <h5 class="modal-title text-white" id="viewSupplierLabel{{ $supplier->id }}">
-                                                    Detail Supplier
+                                                    Detail Merk
                                                 </h5>
                                                 <button type="button" class="btn-close btn-close-white"
                                                     data-bs-dismiss="modal" aria-label="Close"></button>
@@ -106,7 +106,7 @@
                                                 @method('PUT')
                                                 <div class="modal-header">
                                                     <h5 class="modal-title" id="modalEditSupplierLabel{{ $supplier->id }}">
-                                                        Edit Supplier
+                                                        Edit Merk
                                                     </h5>
                                                     <button type="button" class="btn-close" data-bs-dismiss="modal"
                                                         aria-label="Close"></button>
@@ -155,7 +155,7 @@
                         <form action="{{ route('suppliers.store') }}" method="POST">
                             @csrf
                             <div class="modal-header">
-                                <h5 class="modal-title" id="modalAddSupplierLabel">Tambah Supplier</h5>
+                                <h5 class="modal-title" id="modalAddSupplierLabel">Tambah Merk</h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"
                                     aria-label="Close"></button>
                             </div>

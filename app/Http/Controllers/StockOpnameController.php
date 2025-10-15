@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ActivityLogger;
 use App\Models\Product;
 use App\Models\StockOpname;
 use Illuminate\Http\Request;
@@ -31,9 +32,9 @@ class StockOpnameController extends Controller
             'actual_qty_pcs' => 'required|integer|min:0',
             'actual_qty_cly' => 'required|integer|min:0',
             'notes' => 'nullable|string',
-        ]); 
+        ]);
 
-        StockOpname::create([
+        $stockOpname = StockOpname::create([
             'product_id' => $request->product_id,
             'date' => $request->date,
             'system_qty_pcs' => $request->system_qty_pcs,
@@ -43,6 +44,10 @@ class StockOpnameController extends Controller
             'notes' => $request->notes,
             'user_id' => auth()->id(),
         ]);
+
+        ActivityLogger::log('Create', 'Create StockOpname Dengan Id ' . $stockOpname->id);
+
+
 
         return redirect()->route('stock_opnames.index')->with('success', 'Stock Opname berhasil ditambahkan.');
     }
@@ -73,6 +78,9 @@ class StockOpnameController extends Controller
             'user_id' => auth()->id(), // kalau mau update selalu dicatat user terakhir yang update
         ]);
 
+        ActivityLogger::log('Update', 'Updated StockOpname Dengan Id ' . $stockOpname->id);
+
+
         return redirect()->route('stock_opnames.index')->with('success', 'Stock Opname berhasil diperbarui.');
     }
 
@@ -82,6 +90,8 @@ class StockOpnameController extends Controller
     public function destroy(StockOpname $stockOpname)
     {
         $stockOpname->delete();
+
+        ActivityLogger::log('Delete', 'Deleted StockOpname Dengan Id ' . $stockOpname->id);
 
         return redirect()->route('stock_opnames.index')->with('success', 'Stock Opname berhasil dihapus.');
     }

@@ -1,69 +1,246 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Data Barang Masuk</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Barang Masuk</title>
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: DejaVu Sans, sans-serif;
+            font-family: Arial, sans-serif;
             font-size: 12px;
-            color: #000;
+            padding: 20px;
         }
-        h2 {
+
+        .header {
             text-align: center;
-            margin-bottom: 10px;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #333;
+            padding-bottom: 15px;
         }
+
+        .header h1 {
+            font-size: 20px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .header p {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .info-section {
+            margin-bottom: 20px;
+        }
+
+        .info-grid {
+            display: table;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: table-row;
+        }
+
+        .info-label {
+            display: table-cell;
+            width: 150px;
+            padding: 5px 0;
+            font-weight: bold;
+        }
+
+        .info-value {
+            display: table-cell;
+            padding: 5px 0;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
             margin-top: 10px;
         }
-        table, th, td {
-            border: 1px solid #000;
+
+        table thead {
+            background-color: #f0f0f0;
         }
-        th {
-            background-color: #f2f2f2;
-        }
-        th, td {
-            padding: 8px;
+
+        table th {
+            padding: 10px 8px;
             text-align: left;
-        }
-        .footer {
-            margin-top: 20px;
-            text-align: right;
+            font-weight: bold;
+            border: 1px solid #333;
             font-size: 11px;
+        }
+
+        table td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            font-size: 11px;
+        }
+
+        table tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .summary {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 13px;
+        }
+
+        .summary-row.total {
+            font-weight: bold;
+            font-size: 14px;
+            border-top: 2px solid #333;
+            padding-top: 10px;
+            margin-top: 5px;
+        }
+
+        .footer {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .signature {
+            text-align: center;
+            width: 200px;
+        }
+
+        .signature-line {
+            margin-top: 60px;
+            border-top: 1px solid #333;
+            padding-top: 5px;
+        }
+
+        .note-section {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #fffbea;
+            border-left: 3px solid #f59e0b;
+        }
+
+        .note-section strong {
+            display: block;
+            margin-bottom: 5px;
         }
     </style>
 </head>
+
 <body>
-    <h2>Laporan Data Barang Masuk</h2>
+    <!-- Header -->
+    <div class="header">
+        <h1>Laporan Barang Masuk</h1>
+        <p>Dicetak pada: {{ date('d F Y, H:i') }} WIB</p>
+    </div>
+
+    <!-- Info Section -->
+    <div class="info-section">
+        <div class="info-grid">
+            <div class="info-row">
+                <div class="info-label">Tanggal Masuk</div>
+                <div class="info-value">: {{ \Carbon\Carbon::parse($stockIn->date)->format('d F Y') }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Merk</div>
+                <div class="info-value">: {{ $stockIn->merk->name ?? '-' }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Diinput Oleh</div>
+                <div class="info-value">: {{ $stockIn->user->name ?? '-' }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">No. Transaksi</div>
+                <div class="info-value">: #{{ str_pad($stockIn->id, 6, '0', STR_PAD_LEFT) }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Items -->
     <table>
         <thead>
             <tr>
-                <th>No</th>
-                <th>Tanggal</th>
-                <th>Nama Supplier</th>
-                <th>Jumlah Pcs</th>
-                <th>Jumlah Cly</th>
-                <th>Nama Staff/Admin</th>
+                <th class="text-center" style="width: 40px;">No</th>
+                <th>Kode Produk</th>
+                <th>Nama Produk</th>
+                <th class="text-center">Pcs</th>
+                <th class="text-center">Cly</th>
             </tr>
         </thead>
         <tbody>
-            @foreach ($stockIns as $index => $stockIn)
+            @forelse($stockIn->items as $index => $item)
                 <tr>
-                    <td>{{ $index + 1 }}</td>
-                    <td>{{ \Carbon\Carbon::parse($stockIn->date)->translatedFormat('d F Y') ?? '-' }}</td>
-                    <td>{{ $stockIn->supplier_name ?? '-' }}</td>
-                    <td>{{ $stockIn->total_pcs ?? '-' }}</td>
-                    <td>{{ $stockIn->total_cly ?? '-' }}</td>
-                    <td>{{ $stockIn->user->name ?? '-' }}</td>
+                    <td class="text-center">{{ $index + 1 }}</td>
+                    <td>{{ $item->product->code ?? '-' }}</td>
+                    <td>{{ $item->product->name ?? '-' }}</td>
+                    <td class="text-right">{{ number_format($item->stock_pcs, 0, ',', '.') }}</td>
+                    <td class="text-right">{{ number_format($item->stock_cly, 0, ',', '.') }}</td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="6" class="text-center">Tidak ada data</td>
+                </tr>
+            @endforelse
         </tbody>
     </table>
 
-    <div class="footer">
-        Dicetak pada: {{ \Carbon\Carbon::now()->translatedFormat('d F Y, H:i') }}
+    <!-- Summary -->
+    <div class="summary">
+        <div class="summary-row total">
+            <span>Total Pcs:</span>
+            <span>{{ number_format($stockIn->total_pcs, 0, ',', '.') }}</span>
+        </div>
+        <div class="summary-row total">
+            <span>Total Cly:</span>
+            <span>{{ number_format($stockIn->total_cly, 0, ',', '.') }}</span>
+        </div>
+    </div>
+
+    <!-- Note Section -->
+    @if ($stockIn->note)
+        <div class="note-section">
+            <strong>Catatan:</strong>
+            <p>{{ $stockIn->note }}</p>
+        </div>
+    @endif
+
+    <!-- Footer with Signature -->
+    <div style="width: 100%; margin-top: 80px;">
+        <div style="float: right; text-align: center;">
+            <div>Diinput Oleh,</div>
+            <div
+                style="margin-top: 60px; border-top: 1px solid #000; width: 200px; margin-left: auto; margin-right: auto;">
+                {{ $stockIn->user->name ?? '-' }}
+            </div>
+        </div>
+    </div>
+
+
     </div>
 </body>
+
 </html>

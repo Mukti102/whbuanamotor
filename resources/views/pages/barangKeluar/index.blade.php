@@ -25,9 +25,7 @@
                 <div class="card-header d-flex justify-content-between">
                     <h5 class="card-title">Data Barang Keluar</h5>
                     <div class="d-flex gap-2">
-                        <a href="{{ route('stock_outs.print.pdf') }}" target="_blank" class="btn btn-sm btn-danger">
-                            <i class="fa-solid fa-file-pdf me-1"></i> Print PDF
-                        </a>
+
                         <a href="{{ route('stock_outs.create') }}" class="btn btn-sm btn-primary">
                             + Tambah
                         </a>
@@ -42,8 +40,9 @@
                                 <th>Tanggal Keluar</th>
                                 <th>Total Cly</th>
                                 <th>Total Pcs</th>
-                                <th>Tujuan</th>
+                                <th>Merk</th>
                                 <th>Nama Staff/Admin</th>
+                                <th>Note</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -54,20 +53,14 @@
                                     </td>
                                     <td>{{ $stockOut->total_cly ?? '-' }}</td>
                                     <td>{{ $stockOut->total_pcs ?? '-' }}</td>
-                                    <td>{{ $stockOut->costumer_name ?? '-' }}</td>
+                                    <td>{{ $stockOut->merk->name ?? '-' }}</td>
                                     <td>{{ $stockOut->user->name ?? '-' }}</td>
+                                    <td>{{ $stockOut->note ?? '-' }}</td>
                                     <td class="d-flex">
-                                        {{-- <button type="button" class="btn me-2 btn-sm btn-info btn-detail"
-                                            data-bs-toggle="modal" data-bs-target="#detailModal"
-                                            data-product="{{ $stockOut->product->name }}"
-                                            data-quantity="{{ $stockOut->quantity }}"
-                                            data-date="{{ $stockOut->date ? \Carbon\Carbon::parse($stockOut->date)->translatedFormat('d F Y') : '-' }}"
-                                            data-destination="{{ $stockOut->destination ?? '-' }}"
-                                            data-user="{{ $stockOut->user->name ?? '-' }}"
-                                            data-note="{{ $stockOut->note ?? '-' }}">
-                                            <i class="fa-solid fa-eye text-white"></i>
-                                        </button> --}}
-
+                                        <a href="{{ route('stock_outs.print.pdf', $stockOut->id) }}" target="_blank"
+                                            class="btn btn-sm btn-primary me-2">
+                                            <i class="fa-solid fa-file-pdf me-1"></i> 
+                                        </a>
                                         <a href="{{ route('stock_outs.edit', $stockOut->id) }}"
                                             class="btn me-2 btn-sm btn-warning">
                                             <i class="fa-solid fa-pen-to-square"></i>
@@ -95,48 +88,6 @@
         </section>
     </div>
 
-    <!-- Modal Detail -->
-    <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Detail Barang Keluar</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                </div>
-                <div class="modal-body">
-                    <table class="table table-bordered">
-                        <tr>
-                            <th>Nama Barang</th>
-                            <td id="detailProduct"></td>
-                        </tr>
-                        <tr>
-                            <th>Jumlah</th>
-                            <td id="detailQuantity"></td>
-                        </tr>
-                        <tr>
-                            <th>Tanggal Keluar</th>
-                            <td id="detailDate"></td>
-                        </tr>
-                        <tr>
-                            <th>Tujuan</th>
-                            <td id="detailDestination"></td>
-                        </tr>
-                        <tr>
-                            <th>Staff/Admin</th>
-                            <td id="detailUser"></td>
-                        </tr>
-                        <tr>
-                            <th>Keterangan</th>
-                            <td id="detailNote"></td>
-                        </tr>
-                    </table>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- Script untuk isi data ke modal -->
     <script>

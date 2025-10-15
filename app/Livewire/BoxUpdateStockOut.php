@@ -2,7 +2,9 @@
 
 namespace App\Livewire;
 
+use App\Helpers\ActivityLogger;
 use App\Models\Product;
+use App\Models\Supplier;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -14,7 +16,7 @@ class BoxUpdateStockOut extends Component
     use WithFileUploads;
 
     public $date;
-    public $costumer_name;
+    public $supplier_id;
     public $products;
     public $selectedProduct = null;
     public $productPrice = null;
@@ -27,12 +29,16 @@ class BoxUpdateStockOut extends Component
     public $file;
     public $filteredProducts;
     public $search;
+    public $suppliers = [];
+    public $note = "";
 
     public function mount($products, $stockOut)
     {
         $this->products = $products;
         $this->date = $stockOut->date;
-        $this->costumer_name = $stockOut->costumer_name;
+        $this->supplier_id = $stockOut->supplier_id;
+        $this->note = $stockOut->note;
+        $this->suppliers = Supplier::all();
         $this->stockOut = $stockOut;
         $stockOut->items->each(function ($item) {
             $this->cart[] = [
@@ -194,7 +200,8 @@ class BoxUpdateStockOut extends Component
     {
         $this->validate([
             'date'           => 'required|date',
-            'costumer_name'  => 'required|string|max:255',
+            'supplier_id'  => 'required|exists:suppliers,id',
+            'note' => 'nullable',
         ]);
 
         if (count($this->cart) === 0) {
@@ -223,7 +230,8 @@ class BoxUpdateStockOut extends Component
             // Update data transaksi utama
             $stockOut->update([
                 'date'          => $this->date,
-                'costumer_name' => $this->costumer_name,
+                'supplier_id' => $this->supplier_id,
+                'note' => $this->note,
                 'total_pcs'     => $this->getTotalPcsProperty(),
                 'total_cly'     => $this->getTotalClyProperty(),
                 'user_id'       => auth()->id(),
@@ -246,12 +254,16 @@ class BoxUpdateStockOut extends Component
                 }
             }
 
+
+            ActivityLogger::log('Update', 'Updated Barang Keluar Dengan Id ' . $stockOut->id);
+
+
             DB::commit();
 
             // Reset form
             $this->cart = [];
             $this->date = null;
-            $this->costumer_name = '';
+            $this->supplier_id = '';
 
             session()->flash('success', 'Transaksi berhasil diperbarui.');
             return redirect()->route('stock_outs.index')->with('success', 'Transaksi berhasil diperbarui.');

@@ -18,6 +18,11 @@ class StockOut extends Model
     {
         return $this->belongsTo(Product::class);
     }
+
+    public function merk(){
+        return $this->belongsTo(Supplier::class,'supplier_id');
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

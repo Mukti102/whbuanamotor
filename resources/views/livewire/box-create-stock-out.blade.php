@@ -173,14 +173,19 @@
                     required>
             </div>
             <div class="mb-3">
-                <label for="costumer_name" class="form-label">Nama Tujuam/Costumer</label>
-                <input type="text" wire:model="costumer_name" class="form-control" id="costumer_name"
-                    name="costumer_name" required>
+                <label for="supplier_name" class="form-label">Pilih Merk</label>
+                <select class="form-control" wire:model="supplier_id" name="supllier_id" id="">
+                    <option selected value="" disabled>Pilih Merk</option>
+                    @foreach ($suppliers as $supplier)
+                        <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                    @endforeach
+                </select>
             </div>
-            {{-- <div class="mb-3">
-                <label for="tax" class="form-label">Pajak (%)</label>
-                <input type="number" wire:model="tax" class="form-control" id="tax" name="tax" required>
-            </div> --}}
+            <div class="mb-3">
+                <label for="note" class="form-label">Note</label>
+                <textarea name="note" class="form-control" wire:model='note' id="" cols="10" rows="5"
+                    placeholder="Catatan..."></textarea>
+            </div>
         </div>
 
 

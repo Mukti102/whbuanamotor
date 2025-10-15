@@ -2,9 +2,11 @@
 
 namespace App\Livewire;
 
+use App\Helpers\ActivityLogger;
 use App\Models\Product;
 use App\Models\StockIn;
 use App\Models\StockInItem;
+use App\Models\Supplier;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -16,7 +18,7 @@ class BoxStockIn extends Component
     use WithFileUploads;
 
     public $date;
-    public $supplier_name;
+    public $supplier_id;
     public $products;
     public $selectedProduct = null;
     public $productPrice = null;
@@ -28,10 +30,13 @@ class BoxStockIn extends Component
     public $filteredProducts = [];
     public $cart = [];
     public $file;
+    public $suppliers = [];
+    public $note = '';
 
-    public function mount()
+    public function mount($products)
     {
-        $this->products = Product::all();
+        $this->products = $products;
+        $this->suppliers = Supplier::all();
     }
 
     public function importExcel()
@@ -185,7 +190,8 @@ class BoxStockIn extends Component
         // Validasi input transaksi
         $this->validate([
             'date'             => 'required|date',
-            'supplier_name'    => 'required|string|max:255',
+            'supplier_id'    => 'required|exists:suppliers,id',
+            'note' => 'nullable',
         ]);
 
         if (count($this->cart) === 0) {
@@ -199,7 +205,8 @@ class BoxStockIn extends Component
             // Buat data transaksi utama
             $stockIn = StockIn::create([
                 'date'          => $this->date,
-                'supplier_name' => $this->supplier_name,
+                'supplier_id' => $this->supplier_id,
+                'note' => $this->note ?? '',
                 'total_pcs'    => $this->getTotalPcsProperty(),
                 'user_id'      => auth()->id(),
                 'total_cly'   => $this->getTotalClyProperty(),
@@ -221,12 +228,15 @@ class BoxStockIn extends Component
                 }
             }
 
+
+            ActivityLogger::log('Create', 'Tambah Barang Masuk Dengan Id ' . $stockIn->id);
+
             DB::commit();
 
             // Reset semua
             $this->cart = [];
             $this->date = null;
-            $this->supplier_name = '';
+            $this->supplier_id = '';
 
             session()->flash('success', 'Transaksi berhasil disimpan.');
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Helpers\ActivityLogger;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Providers\RouteServiceProvider;
@@ -31,6 +32,8 @@ class LoginController extends Controller
             return redirect()->back()->with('error', 'Incorrect username or password');
         }
 
+        ActivityLogger::log('Login','Login Action');
+
         $request->session()->regenerate(); // lebih aman
 
         return redirect()->to(RouteServiceProvider::HOME);
@@ -40,7 +43,10 @@ class LoginController extends Controller
      * Destroy an authenticated session
      */
     public function destroy(Request $request)
-    {
+    {   
+
+        ActivityLogger::log('Logout','Logout Action');
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
