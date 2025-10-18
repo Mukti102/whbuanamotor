@@ -17,7 +17,7 @@
                                     @forelse ($filteredProducts as $product)
                                         <li class="list-group-item" style="cursor: pointer"
                                             wire:click="selectProduct('{{ $product->id }}')">
-                                            {{ $product->code }} - {{ $product->name }}
+                                            {{ $product->merk->code }} - {{ $product->merk->name }}
                                         </li>
                                     @empty
                                         <li class="list-group-item">Produk tidak ditemukan.</li>
@@ -28,12 +28,12 @@
 
 
                         <div class="mb-3 col-4">
-                            <label for="product_id" class="form-label">Kode Barang</label>
+                            <label for="product_id" class="form-label">Kode Merk</label>
                             <input type="text" wire:model="productCode" value="" class="form-control"
                                 id="code" name="code" readonly>
                         </div>
                         <div class="mb-3 col-4">
-                            <label for="product_id" class="form-label">Nama Barang</label>
+                            <label for="product_id" class="form-label">Nama Merk</label>
                             <input type="text" class="form-control" wire:model="productName" id="name_barang"
                                 name="name_barang" readonly>
                         </div>
@@ -174,11 +174,11 @@
                     required>
             </div>
             <div class="mb-3">
-                <label for="supplier_name" class="form-label">Pilih Merk</label>
+                <label for="supplier_name" class="form-label">Pilih Code</label>
                 <select class="form-control" wire:model="supplier_id" name="supllier_id" id="">
-                    <option selected value="" disabled>Pilih Merk</option>
+                    <option value="" selected disabled>Pilih Code Merk</option>
                     @foreach ($suppliers as $supplier)
-                        <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                        <option value="{{ $supplier->id }}">{{ $supplier->code }} - {{$supplier->name}}</option>
                     @endforeach
                 </select>
             </div>

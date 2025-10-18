@@ -33,31 +33,28 @@
                         <thead>
                             <tr>
                                 <th>Nama</th>
-                                <th>Telepon</th>
-                                <th>Alamat</th>
-                                <th>Aksi</th>
+                                <th>Code</th>
+                                <th>Category</th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($suppliers as $supplier)
                                 <tr>
                                     <td>{{ $supplier->name }}</td>
-                                    <td>{{ $supplier->phone ?? '-' }}</td>
-                                    <td>{{ $supplier->address ?? '-' }}</td>
-                                    <td class="d-flex">
-                                        {{-- View Modal --}}
+                                    <td>{{ $supplier->code ?? '-' }}</td>
+                                    <td>{{ $supplier->category ?? '-' }}</td>
+                                    {{-- <td class="d-flex">
                                         <button type="button" class="btn me-2 btn-sm btn-info" data-bs-toggle="modal"
                                             data-bs-target="#viewSupplierModal{{ $supplier->id }}">
                                             <i class="fa-solid fa-eye text-white"></i>
                                         </button>
 
-                                        {{-- Edit Modal --}}
                                         <button type="button" class="btn me-2 btn-sm btn-warning"
                                             data-bs-toggle="modal" data-bs-target="#modalEditSupplier{{ $supplier->id }}">
                                             <i class="fa-solid fa-pen-to-square"></i>
                                         </button>
 
-                                        {{-- Delete --}}
                                         <form action="{{ route('suppliers.destroy', $supplier->id) }}" class="delete-form"
                                             method="POST">
                                             @csrf
@@ -66,7 +63,7 @@
                                                 <i class="fa-solid fa-trash"></i>
                                             </button>
                                         </form>
-                                    </td>
+                                    </td> --}}
                                 </tr>
 
                                 {{-- Modal View Supplier --}}
@@ -84,8 +81,8 @@
                                             <div class="modal-body">
                                                 <ul class="list-group list-group-flush">
                                                     <li class="list-group-item"><strong>Nama:</strong> {{ $supplier->name }}</li>
-                                                    <li class="list-group-item"><strong>Telepon:</strong> {{ $supplier->phone ?? '-' }}</li>
-                                                    <li class="list-group-item"><strong>Alamat:</strong> {{ $supplier->address ?? '-' }}</li>
+                                                    <li class="list-group-item"><strong>Code:</strong> {{ $supplier->code ?? '-' }}</li>
+                                                    <li class="list-group-item"><strong>Category:</strong> {{ $supplier->category ?? '-' }}</li>
                                                 </ul>
                                             </div>
                                             <div class="modal-footer">
@@ -118,13 +115,13 @@
                                                             value="{{ $supplier->name }}" required>
                                                     </div>
                                                     <div class="mb-3">
-                                                        <label class="form-label">Telepon</label>
-                                                        <input type="text" class="form-control" name="phone"
-                                                            value="{{ $supplier->phone }}">
+                                                        <label class="form-label">Code</label>
+                                                        <input type="text" class="form-control" name="code"
+                                                            value="{{ $supplier->code }}">
                                                     </div>
                                                     <div class="mb-3">
-                                                        <label class="form-label">Alamat</label>
-                                                        <textarea class="form-control" name="address" rows="3">{{ $supplier->address }}</textarea>
+                                                        <label class="form-label">Category</label>
+                                                        <textarea class="form-control" name="category" rows="3">{{ $supplier->category }}</textarea>
                                                     </div>
                                                 </div>
                                                 <div class="modal-footer">
@@ -165,12 +162,12 @@
                                     <input type="text" class="form-control" name="name" required>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Telepon</label>
-                                    <input type="text" class="form-control" name="phone">
+                                    <label class="form-label">Code</label>
+                                    <input type="text" class="form-control" name="code">
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Alamat</label>
-                                    <textarea class="form-control" name="address" rows="3"></textarea>
+                                    <label class="form-label">Category</label>
+                                    <textarea class="form-control" name="category" rows="3"></textarea>
                                 </div>
                             </div>
                             <div class="modal-footer">

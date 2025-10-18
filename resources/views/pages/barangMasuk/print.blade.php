@@ -195,8 +195,8 @@
             @forelse($stockIn->items as $index => $item)
                 <tr>
                     <td class="text-center">{{ $index + 1 }}</td>
-                    <td>{{ $item->product->code ?? '-' }}</td>
-                    <td>{{ $item->product->name ?? '-' }}</td>
+                    <td>{{ $item->product->merk->code ?? '-' }}</td>
+                    <td>{{ $item->product->merk->name ?? '-' }}</td>
                     <td class="text-right">{{ number_format($item->stock_pcs, 0, ',', '.') }}</td>
                     <td class="text-right">{{ number_format($item->stock_cly, 0, ',', '.') }}</td>
                 </tr>

@@ -32,8 +32,8 @@ class SupplierController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3'],
-            'phone' => ['nullable', 'string', 'min:5'],
-            'address' => ['nullable', 'string', 'min:5'],
+            'code' => ['required', 'string', 'min:5','unique:suppliers,code'],
+            'category' => ['required', 'string', 'min:5'],
         ]);
         try {
             $supplier = Supplier::create($validated);
@@ -67,8 +67,8 @@ class SupplierController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3'],
-            'phone' => ['nullable', 'string', 'min:5'],
-            'address' => ['nullable', 'string', 'min:5'],
+            'code' => ['required', 'unique:suppliers,code,' . $supplier->id],
+            'category' => ['required','string']
         ]);
         try {
             $supplier->update($validated);

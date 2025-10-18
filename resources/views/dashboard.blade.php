@@ -131,9 +131,9 @@
                                     @endphp
 
                                     <tr>
-                                        <td>{{ $product->code }}</td>
-                                        <td>{{ $product->name ?? '-' }}</td>
-                                        <td>{{ $product->category->name ?? '-' }}</td>
+                                        <td>{{ $product->merk->code }}</td>
+                                        <td>{{ $product->merk->name ?? '-' }}</td>
+                                        <td>{{ $product->merk->category ?? '-' }}</td>
                                         <td>{{ $product->stock_pcs ?? '-' }}</td>
                                         <td>{{ $product->stock_cly ?? '-' }}</td>
                                         <td>

@@ -41,6 +41,7 @@
                                 <th>Action</th>
                                 <th>Deskripsi</th>
                                 <th>Ip Address</th>
+                                <th>Created At</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -51,6 +52,7 @@
                                     <td>{{ $log->action ?? '-' }}</td>
                                     <td>{{ $log->Description ?? '-' }}</td>
                                     <td>{{ $log->ip_address ?? '-' }}</td>
+                                    <td>{{ $log->created_at ?? '-' }}</td>
                                     <td class="d-flex">
 
                                         {{-- Delete --}}

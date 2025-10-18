@@ -17,7 +17,7 @@
                                     @forelse ($filteredProducts as $product)
                                         <li class="list-group-item" style="cursor: pointer"
                                             wire:click="selectProduct('{{ $product->id }}')">
-                                            {{ $product->code }} - {{ $product->name }}
+                                            {{ $product->merk->code }} - {{ $product->merk->name }}
                                         </li>
                                     @empty
                                         <li class="list-group-item">Produk tidak ditemukan.</li>

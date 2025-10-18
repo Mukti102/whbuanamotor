@@ -10,8 +10,8 @@ class Supplier extends Model
     use HasFactory;
     protected $fillable = [
         'name',
-        'phone',
-        'address',
+        'code',
+        'category',
     ];
 
     public function stockIns(){

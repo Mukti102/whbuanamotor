@@ -43,8 +43,8 @@ class BoxUpdateStockOut extends Component
         $stockOut->items->each(function ($item) {
             $this->cart[] = [
                 'product_id' => $item->product_id,
-                'code' => $item->product->code,
-                'name' => $item->product->name,
+                'code' => $item->product->merk->code,
+                'name' => $item->product->merk->name,
                 'pcs' => $item->stock_pcs,
                 'cly' => $item->stock_cly,
             ];
@@ -55,8 +55,10 @@ class BoxUpdateStockOut extends Component
     {
         if ($propertyName === 'search') {
             if (!empty($this->search)) {
-                $this->filteredProducts = Product::where('name', 'like', '%' . $this->search . '%')
-                    ->orWhere('code', 'like', '%' . $this->search . '%')
+                $this->filteredProducts = Product::whereHas('merk', function ($query) {
+                    $query->where('name', 'like', '%' . $this->search . '%')
+                        ->orWhere('code', 'like', '%' . $this->search . '%');
+                })
                     ->limit(10)
                     ->get();
             } else {
@@ -68,8 +70,8 @@ class BoxUpdateStockOut extends Component
     public function selectProduct($id)
     {
         $this->selectedProduct = $id;
-        $product = Product::find($id);
-        $this->search = $product->name;
+        $product = Product::with('merk')->find($id);
+        $this->search = $product->merk->name;
         $this->filteredProducts = [];
         $this->onProductChange();
     }
@@ -95,12 +97,15 @@ class BoxUpdateStockOut extends Component
                 $pcs = (int)($row[2] ?? 0);
                 $cly = (int)($row[3] ?? 0);
 
-                $product = Product::where('code', $code)->orWhere('name', $name)->first();
+                $product = Product::whereHas('merk', function ($query) use ($name, $code) {
+                    $query->where('name', 'like', '%' . $name . '%')
+                        ->orWhere('code', 'like', '%' . $code . '%');
+                });
                 if ($product) {
                     $this->cart[] = [
                         'product_id' => $product->id,
-                        'code'       => $product->code,
-                        'name'       => $product->name,
+                        'code'       => $product->merk->code,
+                        'name'       => $product->merk->name,
                         'pcs'        => $pcs,
                         'cly'        => $cly,
                     ];
@@ -115,10 +120,9 @@ class BoxUpdateStockOut extends Component
 
     public function onProductChange()
     {
-        $selected = collect($this->products)->firstWhere('id', $this->selectedProduct);
-        $this->productCode = $selected ? $selected['code'] : '';
-        $this->productName = $selected ? $selected['name'] : '';
-        $this->productPrice = $selected ? $selected['price'] : null;
+        $selected = Product::with('merk')->find($this->selectedProduct);
+        $this->productCode = $selected ? $selected->merk->code : '';
+        $this->productName = $selected ? $selected->merk->name : '';
     }
 
 

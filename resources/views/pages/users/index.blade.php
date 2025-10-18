@@ -36,7 +36,7 @@
                                 <th>Name</th>
                                 <th>Email</th>
                                 <th>Phone</th>
-                                <th>Status</th>
+                                <th>Hak Akses</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -47,7 +47,11 @@
                                     <td>{{ $user->email }}</td>
                                     <td>{{ $user->phone ?? '-' }}</td>
                                     <td>
-                                        <span class="badge bg-success">Active</span>
+                                        @if ($user->role == 'admin')
+                                            <span class="badge bg-info">Admin</span>
+                                        @else
+                                            <span class="badge bg-success">Karyawan</span>
+                                        @endif
                                     </td>
                                     <td class="d-flex">
                                         <button type="button" class="btn me-2 btn-sm btn-info" data-bs-toggle="modal"
@@ -109,6 +113,15 @@
                                                                 diganti)</small></label>
                                                         <input type="password" class="form-control" name="password">
                                                     </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Hak Akses</label>
+                                                        <select name="role" id="" class="form-control">
+                                                            <option value="" selected disabled>Pilih Hak Akses
+                                                            </option>
+                                                            <option {{ $user->role == 'admin' ? "selected" : '' }} value="admin">Admin</option>
+                                                            <option {{ $user->role == 'user' ? "selected" : '' }} value="user">Karyawan</option>
+                                                        </select>
+                                                    </div>
                                                 </div>
                                                 <div class="modal-footer">
                                                     <button type="button" class="btn btn-light-secondary"
@@ -126,7 +139,8 @@
                                     <div class="modal-dialog modal-dialog-centered">
                                         <div class="modal-content rounded-3 shadow">
                                             <div class="modal-header bg-primary">
-                                                <h5 class="modal-title" style="color: white" id="viewUserLabel{{ $user->id }}">Detail
+                                                <h5 class="modal-title" style="color: white"
+                                                    id="viewUserLabel{{ $user->id }}">Detail
                                                     User</h5>
                                                 <button type="button" class="btn-close btn-close-white"
                                                     data-bs-dismiss="modal" aria-label="Close"></button>
@@ -208,6 +222,14 @@
                                 <div class="mb-3">
                                     <label class="form-label">Password</label>
                                     <input type="password" class="form-control" name="password" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Hak Akses</label>
+                                    <select name="role" id="" class="form-control">
+                                        <option value="" selected disabled>Pilih Hak Akses</option>
+                                        <option value="admin">Admin</option>
+                                        <option value="user">Karyawan</option>
+                                    </select>
                                 </div>
                             </div>
                             <div class="modal-footer">

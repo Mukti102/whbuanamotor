@@ -19,7 +19,7 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $products = Product::all();
+        $products = Product::with('merk')->get();
         return view('pages.product.index', compact('products'));
     }
 
@@ -28,9 +28,9 @@ class ProductController extends Controller
      */
     public function create()
     {
-        $categories = Category::all();
-        $suppliers = Supplier::all();
-        return view('pages.product.create', compact('categories', 'suppliers'));
+        
+        $merks = Supplier::all();
+        return view('pages.product.create', compact('merks'));
     }
 
     /**
@@ -70,24 +70,18 @@ class ProductController extends Controller
 
                 $code = trim($row[0] ?? '');
                 $name = trim($row[1] ?? '');
-                $category_name = trim($row[2] ?? '');
-                $stock_cly = (int)($row[3] ?? 0);
-                $stock_pcs = (int)($row[4] ?? 0);
-                $supplier_name = trim($row[5] ?? '');
-
-                // Pastikan kategori & supplier ditemukan atau dibuat
-                $category = Category::firstOrCreate(['name' => $category_name]);
-                $supplier = Supplier::firstOrCreate(['name' => $supplier_name]);
+                $stock_cly = trim($row[2] ?? '');
+                $stock_pcs = trim($row[3] ?? '');
+                $supplier = Supplier::firstOrCreate(['code' => $code]);
+                $supplier_name = trim($row[4] ?? '');
 
                 // Insert/update produk
                 Product::updateOrCreate(
-                    ['code' => $code],
+                    ['supplier_id' => $supplier->id],
                     [
-                        'name' => $name,
                         'stock_cly' => $stock_cly,
                         'stock_pcs' => $stock_pcs,
-                        'category_id' => $category->id,
-                        'supplier_id' => $supplier->id,
+                        'supplier' => $supplier_name,
                     ]
                 );
             }
@@ -103,7 +97,7 @@ class ProductController extends Controller
 
     public function printPdf()
     {
-        $products = \App\Models\Product::with('category')->get();
+        $products = \App\Models\Product::with('merk')->get();
 
         $pdf = Pdf::loadView('pages.product.print', compact('products'))
             ->setPaper('a4', 'portrait');
@@ -118,7 +112,7 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        $product = Product::with('category', 'supplier')->find($product->id);
+        $product = Product::with('merk')->find($product->id);
         return view('pages.product.show', compact('product'));
     }
 
@@ -127,9 +121,9 @@ class ProductController extends Controller
      */
     public function edit(Product $product)
     {
-        $suppliers = Supplier::all();
-        $categories = Category::all();
-        return view('pages.product.edit', compact('product', 'categories', 'suppliers'));
+        $merks = Supplier::all();
+        $product->load('merk');
+        return view('pages.product.edit', compact('merks','product'));
     }
 
     /**

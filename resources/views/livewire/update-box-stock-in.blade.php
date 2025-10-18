@@ -17,7 +17,8 @@
                                     @forelse ($filteredProducts as $product)
                                         <li class="list-group-item" style="cursor: pointer"
                                             wire:click="selectProduct('{{ $product->id }}')">
-                                            {{ $product->code }} - {{ $product->name }}
+                                            {{ $product->merk->code }} - {{ $product->merk->name }}
+
                                         </li>
                                     @empty
                                         <li class="list-group-item">Produk tidak ditemukan.</li>
@@ -176,14 +177,15 @@
                 <select class="form-control" wire:model="supplier_id" name="supllier_id" id="">
                     <option selected value="" disabled>Pilih Merk</option>
                     @foreach ($suppliers as $supplier)
-                        <option {{$supplier_id == $supplier->id ? 'selected' : ''}} value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                        <option {{ $supplier_id == $supplier->id ? 'selected' : '' }} value="{{ $supplier->id }}">
+                            {{ $supplier->name }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="mb-3">
                 <label for="note" class="form-label">Note</label>
                 <textarea name="note" class="form-control" wire:model='note' id="" cols="10" rows="5"
-                    placeholder="Catatan...">{{$note}}</textarea>
+                    placeholder="Catatan...">{{ $note }}</textarea>
             </div>
         </div>
 

@@ -41,7 +41,7 @@
                                      class="img-fluid rounded shadow-sm" 
                                      style="max-height: 250px; object-fit: cover;">
                             @else
-                                <img src="https://via.placeholder.com/250x250.png?text=No+Image" 
+                                <img src="https://tse4.mm.bing.net/th/id/OIP.AhftbvpScnok5FPAT3dabgHaHv?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3" 
                                      alt="No Image" 
                                      class="img-fluid rounded shadow-sm">
                             @endif
@@ -52,15 +52,15 @@
                             <table class="table table-borderless">
                                 <tr>
                                     <th style="width: 150px;">Kode</th>
-                                    <td>: {{ $product->code }}</td>
+                                    <td>: {{ $product->merk->code }}</td>
                                 </tr>
                                 <tr>
                                     <th>Nama</th>
-                                    <td>: {{ $product->name }}</td>
+                                    <td>: {{ $product->merk->name }}</td>
                                 </tr>
                                 <tr>
                                     <th>Kategori</th>
-                                    <td>: {{ $product->category->name ?? '-' }}</td>
+                                    <td>: {{ $product->merk->category ?? '-' }}</td>
                                 </tr>
                                 <tr>
                                     <th>Stok Pcs</th>
@@ -72,12 +72,8 @@
                                 </tr>
 
                                 <tr>
-                                    <th>Harga</th>
-                                    <td>: Rp {{ number_format($product->price, 0, ',', '.') }}</td>
-                                </tr>
-                                <tr>
                                     <th>Supplier</th>
-                                    <td>: {{ $product->supplier->name ?? '-' }}</td>
+                                    <td>: {{ $product->supplier ?? '-' }}</td>
                                 </tr>
                                 <tr>
                                     <th>Dibuat</th>

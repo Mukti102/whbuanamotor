@@ -51,20 +51,24 @@ class BoxStockIn extends Component
             // Struktur data Excel yang diharapkan:
             // kode_produk | nama_produk | pcs | cly
 
+
             foreach ($data as $index => $row) {
                 if ($index === 0) continue; // skip header
-
                 $code = trim($row[0] ?? '');
                 $name = trim($row[1] ?? '');
                 $pcs = (int)($row[2] ?? 0);
                 $cly = (int)($row[3] ?? 0);
 
-                $product = Product::where('code', $code)->orWhere('name', $name)->first();
+                $product = Product::whereHas('merk', function ($query) use ($name, $code) {
+                    $query->where('name', 'like', '%' . $name . '%')
+                        ->orWhere('code', 'like', '%' . $code . '%');
+                })
+                    ->first();
                 if ($product) {
                     $this->cart[] = [
                         'product_id' => $product->id,
-                        'code'       => $product->code,
-                        'name'       => $product->name,
+                        'code'       => $product->merk->code,
+                        'name'       => $product->merk->name,
                         'pcs'        => $pcs,
                         'cly'        => $cly,
                     ];
@@ -82,8 +86,10 @@ class BoxStockIn extends Component
     {
         if ($propertyName === 'search') {
             if (!empty($this->search)) {
-                $this->filteredProducts = Product::where('name', 'like', '%' . $this->search . '%')
-                    ->orWhere('code', 'like', '%' . $this->search . '%')
+                $this->filteredProducts = Product::whereHas('merk', function ($query) {
+                    $query->where('name', 'like', '%' . $this->search . '%')
+                        ->orWhere('code', 'like', '%' . $this->search . '%');
+                })
                     ->limit(10)
                     ->get();
             } else {
@@ -95,18 +101,17 @@ class BoxStockIn extends Component
     public function selectProduct($id)
     {
         $this->selectedProduct = $id;
-        $product = Product::find($id);
-        $this->search = $product->name;
+        $product = Product::with('merk')->find($id);
+        $this->search = $product->merk->code . "-" . $product->merk->name;
         $this->filteredProducts = [];
         $this->onProductChange();
     }
 
     public function onProductChange()
     {
-        $selected = collect($this->products)->firstWhere('id', $this->selectedProduct);
-        $this->productCode = $selected ? $selected['code'] : '';
-        $this->productName = $selected ? $selected['name'] : '';
-        $this->productPrice = $selected ? $selected['price'] : null;
+        $selected = Product::with('merk')->find($this->selectedProduct);
+        $this->productCode = $selected ? $selected->merk->code : '';
+        $this->productName = $selected ? $selected->merk->name : '';
     }
 
 
